@@ -1,0 +1,39 @@
+Paws Source-Available License 1.0
+
+Copyright (c) 2026 Macludde and the respective contributors.
+
+1. Scope. “Paws” means the source code, artwork, documentation and other
+materials provided in this repository under this license. “Maintainer” means
+the individual publishing Paws under the GitHub account Macludde. Third-party
+materials, if separately identified, remain under their own terms.
+
+2. Permission. Subject to these terms, the copyright holders grant you a
+worldwide, non-exclusive, non-transferable, royalty-free license to inspect,
+copy, build, run and modify Paws privately for your own personal,
+noncommercial use, or to prepare and submit contributions to the Maintainer.
+You may submit those contributions upstream under CONTRIBUTING.md. Preserve
+copyright notices and this license in your copies.
+
+3. Restrictions. No other rights are granted. In particular, without separate
+written permission from the Maintainer, you may not distribute, publish,
+sublicense or provide copies of Paws or modified versions to others, offer
+builds through an app store or testing service, or use Paws commercially,
+including as part of a paid product or hosted service. These restrictions do
+not limit rights you have under applicable law, rights in your own original
+work, or the rights expressly granted under GitHub's Terms of Service to view
+and fork public repositories on GitHub. No trademark rights are granted.
+
+4. Contributions. Contributions are governed by CONTRIBUTING.md. This license
+does not restrict the Maintainer's independent rights, including the right to
+release Paws or contributions under other terms and to charge for them.
+
+5. Termination. Your rights under this license end automatically if you breach
+it. Upon termination stop using Paws and delete your copies, except as
+otherwise permitted by applicable law.
+
+6. Disclaimer. To the fullest extent permitted by law, Paws is provided “as is,”
+without warranty of any kind, express or implied, including merchantability,
+fitness for a particular purpose and noninfringement. The copyright holders
+and contributors are not liable for claims or damages arising from Paws or its
+use. This disclaimer and any rights granted to the Maintainer in contributions
+survive termination.
