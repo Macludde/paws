@@ -7,15 +7,17 @@
 3. Request [Family Controls distribution approval](https://developer.apple.com/contact/request/family-controls-distribution) for the application and each Screen Time extension, not just development provisioning. Check each release profile. Do not enable push, iCloud, contacts or raw usage data access.
 
 ```sh
-xcodegen generate
+token="$(gh variable get POSTHOG_PROJECT_TOKEN)" && test -n "$token" &&
+xcodegen generate &&
 xcodebuild -project Paws.xcodeproj -scheme Paws -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$PWD/build/Paws.xcarchive" \
+  POSTHOG_PROJECT_TOKEN="$token" \
   PAWS_BUNDLE_ID="$BUNDLE_ID" DEVELOPMENT_TEAM="$TEAM_ID" archive
 ```
 
 ## Optional analytics
 
-Leave `POSTHOG_PROJECT_TOKEN` unset for a build without analytics. To offer opt-in analytics, use **only** the public project token (`phc_…`) of an EU PostHog project, never a personal key. Add `POSTHOG_PROJECT_TOKEN="$POSTHOG_PROJECT_TOKEN"` to the `xcodebuild` archive command. Confirm the value of `PostHogProjectToken` in the archived app’s Info.plist. Review the processor terms, retention, support contact and privacy disclosures, including product interaction and an installation identifier for analytics. Do not enable replay or add automatic collection.
+The archive command reads `POSTHOG_PROJECT_TOKEN` from this repository’s GitHub Actions variables using the signed-in GitHub CLI (`gh`). Run it from the repository root. Store only a public EU PostHog project token (`phc_…`), never a personal key. For a build without analytics, replace the `gh` lookup line with `token=''`. Confirm the value of `PostHogProjectToken` in the archived app’s Info.plist. Review the processor terms, retention, support contact and privacy disclosures, including product interaction and an installation identifier for analytics. Do not enable replay or add automatic collection.
 
 On a test build, filter PostHog events by `app = paws`. Expect nothing before consent. Turn on **Settings → Privacy → Share usage analytics** and check for `analytics_enabled`. Background and reopen the app (`app_opened`), then open the pet editor (`pet_editor_opened`). Turn sharing off and repeat: no new events. Re-enable and verify a new distinct ID. Event counts cover opted-in devices only; offline events can be lost.
 
