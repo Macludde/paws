@@ -31,6 +31,8 @@ scripts/simulator.sh   # generate the project, build and exercise the UI on an i
 open Paws.xcodeproj
 ```
 
+The simulator script runs locally. It writes screenshots to `build/screens/`, video to `build/preview.mp4` and test results to `build/Preview.xcresult`. The optional GitHub Actions workflow runs only when manually requested and may incur macOS runner charges.
+
 The simulator is for UI checks, not real Screen Time enforcement. The test-only `-preview-today` launch argument opens the dashboard in Debug simulator builds. For device testing, see the [release checklist](RELEASE.md).
 
 ## Privacy and licensing
