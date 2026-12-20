@@ -11,6 +11,15 @@ Captured in the iPhone 17 simulator. Tap any screenshot to view it at a larger s
   <img src="cat-editor.png" width="24%" alt="Abyssinian preview and coat presets">
 </p>
 
+## Breed suggestions and daily limits
+
+<p>
+  <img src="dog-breeds.png" width="30%" alt="Randomize for me above dog breeds">
+  <img src="recommendations.png" width="30%" alt="Suggested category and app limits during onboarding">
+</p>
+
+The simulator shows the starter recommendation. With Screen Time permission on an iPhone, Paws also shows frequently used apps from the last seven days. Apple’s picker is where you confirm your selections.
+
 ## Screen Time, daily activity and preferences
 
 <p>
