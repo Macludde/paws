@@ -63,7 +63,6 @@ struct Pasture: Codable {
     private var days: [Day] = []
     var session: Session?
     var emergency: EmergencyBreak?
-    private(set) var hay = 0
 
     func week(at now: Date) -> [Day] {
         let calendar = Calendar.current
@@ -78,7 +77,6 @@ struct Pasture: Codable {
         if let emergency, emergency.end <= now { self.emergency = nil }
         if let session, session.end <= now {
             self.session = nil
-            hay += session.minutes / 15
             update(day: AllowanceDay.key(at: session.end)) { $0.focus += session.minutes }
         }
         if days.count > 7 { days = week(at: now) }

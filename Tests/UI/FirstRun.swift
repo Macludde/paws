@@ -58,6 +58,8 @@ final class FirstRun: XCTestCase {
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 10))
         for tab in ["Today", "Limits", "Activity"] { XCTAssertTrue(app.tabBars.buttons[tab].exists) }
         XCTAssertFalse(app.buttons["Friends"].exists)
+        XCTAssertTrue(app.buttons["Start focus"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Focus score:'")).firstMatch.exists)
         capture("Today")
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))

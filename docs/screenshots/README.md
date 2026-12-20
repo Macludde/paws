@@ -1,6 +1,6 @@
 # Paws on iPhone
 
-Captured in the iPhone 17 simulator. Tap any screenshot to view it at a larger size. The dashboard uses an empty preview plan; real limits require Screen Time authorization on an iPhone.
+Captured in the iPhone 17 simulator before the score was removed from Today. Tap any screenshot to view it at a larger size. The dashboard uses an empty preview plan; real limits require Screen Time authorization on an iPhone.
 
 ## Choose a companion
 

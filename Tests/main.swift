@@ -98,13 +98,21 @@ precondition(pass.active(at: midnight.addingTimeInterval(599)))
 precondition(!pass.active(at: midnight.addingTimeInterval(600)))
 ledger.emergency = pass
 ledger.session = Session(end: midnight.addingTimeInterval(900), minutes: 15)
+// Upgrading with an active session preserves its timer and drops the former reward balance.
+var oldSave = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ledger)) as! [String: Any]
+oldSave["hay"] = 7
+ledger = try JSONDecoder().decode(Pasture.self, from: JSONSerialization.data(withJSONObject: oldSave))
+let saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ledger)) as! [String: Any]
+precondition(saved["hay"] == nil)
+ledger.settle(at: midnight)
+precondition(ledger.session != nil && ledger.today(at: midnight).focus == 0)
 ledger.settle(at: late)
 ledger.settle(at: late)
-precondition(ledger.emergency == nil && ledger.session == nil && ledger.hay == 1)
-precondition(ledger.today(at: late).focus == 15)
+precondition(ledger.emergency == nil && ledger.session == nil)
+precondition(ledger.today(at: late).focus == 15 && ledger.today(at: late).energy == 97)
 precondition(withinSchedule(late, start: 22 * 60, end: 7 * 60))
 precondition(!withinSchedule(late, start: 8 * 60, end: 14 * 60))
-print("PASS: Quiet Pass expiry, Focus rewards and quiet hours")
+print("PASS: Quiet Pass expiry, Focus timer migration and history and quiet hours")
 
 var stockholm = Calendar(identifier: .gregorian)
 stockholm.timeZone = TimeZone(identifier: "Europe/Stockholm")!

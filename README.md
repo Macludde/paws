@@ -4,6 +4,8 @@ Paws is a free iPhone app for setting Screen Time limits without an account. Pic
 
 ## A look inside
 
+These previews are from an earlier build. The current Today screen no longer shows a score.
+
 <p>
   <img src="docs/screenshots/today.png" width="30%" alt="Today with Mochi the corgi and a focus timer">
   <img src="docs/screenshots/dog-or-cat.png" width="30%" alt="Choosing between 50 dogs and 50 cats">
@@ -15,7 +17,7 @@ Paws is a free iPhone app for setting Screen Time limits without an account. Pic
 ## Using Paws
 
 - **Setup** suggests a name from 50 options. Pick a breed or use “Randomize for me” in either list. After granting Screen Time access, choose apps or categories in Apple’s picker. Each category starts at 30 minutes per day. For a smaller allowance inside Social, tap **Add an app limit**, expand Social and select Facebook. Its first five minutes count toward both limits, leaving 25 minutes for other social apps. Tap either time to adjust it.
-- **Today** shows your pet, energy and focus timer. Energy returns to 100 overnight, at 03:00 local time. Each completed 15 minutes of Focus earns a star.
+- **Today** shows your pet, energy and focus timer. Energy returns to 100 overnight, at 03:00 local time. Completed Focus sessions count toward your weekly Activity summary.
 - **Limits** lets you group apps and set a stricter allowance for a single app. Adding five minutes to an app raises both its own cap (if any) and the group cap by five minutes for one energy charge. Some changes that loosen limits take 24 hours.
 - **Activity** shows the last week. Screen Time reports usage in steps rather than continuously.
 - **Settings** lets you change your pet, adjust the energy cost, schedule quiet hours and optionally filter adult websites. A trusted person can set a Quiet Pass PIN for a 10-minute break from daily limits, even with no energy. Focus and quiet hours still apply.

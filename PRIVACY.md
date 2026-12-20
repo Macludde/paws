@@ -6,7 +6,7 @@ This policy covers the iPhone app in this repository. Paws does not collect data
 
 With your permission, Paws uses Apple's Screen Time frameworks to monitor and restrict the apps, categories and websites you choose. Apple supplies identifiers for those selections. The activity report extension can show frequently used apps from the last seven days. Paws does not send this information to the developer.
 
-Paws stores your pet, limits, schedule, activity totals, focus sessions, energy and rewards locally. The app and its Screen Time extensions use a shared container on your iPhone. The optional Quiet Pass PIN is checked against a salted verifier in the device-only Keychain, not stored as plain text.
+Paws stores your pet, limits, schedule, activity totals, focus sessions and energy locally. The app and its Screen Time extensions use a shared container on your iPhone. The optional Quiet Pass PIN is checked against a salted verifier in the device-only Keychain, not stored as plain text.
 
 ## Your controls
 

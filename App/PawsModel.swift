@@ -31,7 +31,6 @@ final class PawsModel: ObservableObject {
     /// Minutes tracked today across every group.
     var total: Int { today.total }
     var energy: Int { today.energy }
-    var hay: Int { pasture.hay }
     var focusEnd: Date? { pasture.session?.end }
     var emergency: EmergencyBreak? { pasture.emergency }
     var scheduledNow: Bool { plan.scheduled(at: Date()) }

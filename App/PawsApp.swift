@@ -1465,10 +1465,6 @@ private struct EmergencyControl: View {
     }
 }
 
-private func starsText(_ count: Int) -> String {
-    "\(count) \(count == 1 ? "star" : "stars")"
-}
-
 private struct PetCard: View {
     @EnvironmentObject private var model: PawsModel
 
@@ -1482,21 +1478,9 @@ private struct PetCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .accessibilityLabel("\(model.pet.name), a \(model.pet.coat.rawValue) \(model.pet.breed).")
 
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(mood.line(for: model.pet.name)).font(.headline)
-                    Text("\(minutesText(model.total)) tracked today").font(.subheadline)
-                }
-                Spacer()
-                Label {
-                    Text(starsText(model.hay))
-                } icon: {
-                    Image(systemName: "star.fill").foregroundStyle(Color.gold)
-                }
-                .font(.subheadline.bold())
-                .padding(.horizontal, 12).frame(minHeight: 44)
-                .background(Color.cream, in: Capsule())
-                .accessibilityLabel("Focus score: \(starsText(model.hay))")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(mood.line(for: model.pet.name)).font(.headline)
+                Text("\(minutesText(model.total)) tracked today").font(.subheadline)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -1886,7 +1870,7 @@ private struct FocusCard: View {
                     Stepper(value: $minutes, in: 15...120, step: 15) {
                         Text("Focus · \(minutesText(minutes))").font(.headline).monospacedDigit()
                     }
-                    Text("Block selected apps and earn \(starsText(minutes / 15)).")
+                    Text("Block selected apps until the timer ends.")
                         .font(.subheadline)
                         .opacity(0.7)
                     Button { model.focus(minutes: minutes) } label: {
