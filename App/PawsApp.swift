@@ -175,7 +175,12 @@ private struct RootView: View {
             }
         }
         .onChange(of: phase, initial: true) { _, phase in
-            if phase == .active { model.refresh() }
+            if phase == .active {
+                model.refresh()
+                UsageAnalytics.shared.becameActive()
+            } else if phase == .background {
+                UsageAnalytics.shared.enteredBackground()
+            }
         }
         .onReceive(tick) { _ in
             if phase == .active { model.refresh() }
@@ -2090,7 +2095,7 @@ private struct SettingsView: View {
                         Label("Privacy", systemImage: "hand.raised.fill")
                     }
                 } footer: {
-                    Text("No account, ads or trackers.")
+                    Text("No account or ads. Screen Time data stays on this iPhone.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -2106,6 +2111,7 @@ private struct SettingsView: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .background(Color.cream.ignoresSafeArea())
                     .toolbarBackground(Color.cream, for: .navigationBar)
+                    .onAppear { UsageAnalytics.shared.capture(.petEditorOpened) }
                     .navigationTitle("Your pet")
                     .navigationBarTitleDisplayMode(.inline)
                 case .limits:

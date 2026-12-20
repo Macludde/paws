@@ -63,6 +63,7 @@ final class FirstRun: XCTestCase {
         app.swipeUp()
         app.buttons["Privacy"].tap()
         XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["Share usage analytics"].firstMatch.value as? String, "0")
         capture("Privacy")
     }
 }

@@ -1,12 +1,18 @@
 # Paws privacy policy
 
-This policy covers the iPhone app in this repository. Paws does not collect data from your device, sell data, serve ads or use third-party analytics. There is no account or contact upload.
+This policy covers the iPhone app in this repository. Paws does not sell data or serve ads. Usage analytics are optional and off by default. There is no account or contact upload.
 
 ## What the app uses
 
 With your permission, Paws uses Apple's Screen Time frameworks to monitor and restrict the apps, categories and websites you choose. Apple supplies identifiers for those selections. The activity report extension can show frequently used apps from the last seven days. Paws does not send this information to the developer.
 
 Paws stores your pet, limits, schedule, activity totals, focus sessions, energy and rewards locally. The app and its Screen Time extensions use a shared container on your iPhone. The optional Quiet Pass PIN is checked against a salted verifier in the device-only Keychain, not stored as plain text.
+
+## Optional usage analytics
+
+In builds that offer **Settings → Privacy → Share usage analytics**, the switch starts off. If you turn it on, the app sends PostHog in the EU an event when you opt in, open the app or open the pet editor. These events include the app name and version and a random ID for this app installation so we can count returning users. They do not include your pet, Screen Time selections or activity, limits, PIN or any other entered content. There is no session replay or advertising profile.
+
+Like any web service, PostHog receives a network address when connecting. The app asks it to skip geolocation and supplies a zero IP for the event. Turning sharing off cancels pending requests and removes the local ID. It cannot retract events already received. Turning it back on creates a new ID.
 
 ## Your controls
 

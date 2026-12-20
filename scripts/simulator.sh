@@ -18,7 +18,7 @@ cleanup() {
 }
 trap cleanup EXIT
 xcrun simctl boot "$phone"
-args=(-quiet -project Paws.xcodeproj -scheme Paws -configuration Debug -destination "platform=iOS Simulator,id=$phone" -derivedDataPath "$work" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO)
+args=(-quiet -project Paws.xcodeproj -scheme Paws -configuration Debug -destination "platform=iOS Simulator,id=$phone" -derivedDataPath "$work" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO POSTHOG_PROJECT_TOKEN=phc_simulator)
 xcodebuild "${args[@]}" build-for-testing
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl io "$phone" recordVideo --codec=h264 --force "$out/preview.mp4" &

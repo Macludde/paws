@@ -39,6 +39,7 @@ targets:
       path: Config/App.plist
       properties:
         CFBundleDisplayName: Paws
+        PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
         PawsAppGroup: group.$(PAWS_BUNDLE_ID)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

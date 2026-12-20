@@ -13,6 +13,12 @@ xcodebuild -project Paws.xcodeproj -scheme Paws -configuration Release \
   PAWS_BUNDLE_ID="$BUNDLE_ID" DEVELOPMENT_TEAM="$TEAM_ID" archive
 ```
 
+## Optional analytics
+
+Leave `POSTHOG_PROJECT_TOKEN` unset for a build without analytics. To offer opt-in analytics, use **only** the public project token (`phc_…`) of an EU PostHog project, never a personal key. Add `POSTHOG_PROJECT_TOKEN="$POSTHOG_PROJECT_TOKEN"` to the `xcodebuild` archive command. Confirm the value of `PostHogProjectToken` in the archived app’s Info.plist. Review the processor terms, retention, support contact and privacy disclosures, including product interaction and an installation identifier for analytics. Do not enable replay or add automatic collection.
+
+On a test build, filter PostHog events by `app = paws`. Expect nothing before consent. Turn on **Settings → Privacy → Share usage analytics** and check for `analytics_enabled`. Background and reopen the app (`app_opened`), then open the pet editor (`pet_editor_opened`). Turn sharing off and repeat: no new events. Re-enable and verify a new distinct ID. Event counts cover opted-in devices only; offline events can be lost.
+
 ## Verify before release
 
 - Run both scripts from the README and inspect the simulator screenshots. Check large text and a small screen on a device.
