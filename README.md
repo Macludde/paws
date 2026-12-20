@@ -1,6 +1,6 @@
 # Paws
 
-Paws is a free iPhone app for setting Screen Time limits without an account. Pick a pet, choose apps, categories or websites, and set a daily allowance. If you choose extra minutes, your pet uses energy and gets sleepy. There are no in-app purchases, ads, analytics or servers in this version.
+Paws is a free iPhone app for setting Screen Time limits without an account. Pick from 50 dogs and 50 cats, choose apps, categories or websites, and set a daily allowance. If you choose extra minutes, your pet uses energy and gets sleepy. There are no in-app purchases, ads, analytics or servers in this version.
 
 ## Using Paws
 

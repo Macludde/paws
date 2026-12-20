@@ -83,6 +83,13 @@ struct Pet: Codable, Equatable {
         Breed(.dog, "Maltese", .snow, .floppy, 1.06, .solid, .cream, fluffy: true),
         Breed(.dog, "Collie", .caramel, .folded, 0.87, .tricolor, .sable, earColor: .chocolate, fluffy: true, aliases: "Rough Collie Smooth Collie"),
         Breed(.dog, "Mastiff", .cream, .floppy, 0.98, .mask, .charcoal, earColor: .charcoal, aliases: "English Mastiff"),
+        Breed(.dog, "Samoyed", .snow, .pointed, 0.84, .solid, .cream, fluffy: true, aliases: "Sammy"),
+        Breed(.dog, "Whippet", .silver, .folded, 0.78, .blaze, .snow, earColor: .charcoal),
+        Breed(.dog, "Goldendoodle", .honey, .curly, 0.92, .socks, .cream, fluffy: true, aliases: "Golden Doodle"),
+        Breed(.dog, "Akita", .sable, .pointed, 0.88, .blaze, .cream, fluffy: true, aliases: "Akita Inu"),
+        Breed(.dog, "Newfoundland", .black, .floppy, 1, .solid, .charcoal, fluffy: true, aliases: "Newfie"),
+        Breed(.dog, "West Highland White Terrier", .snow, .pointed, 1.12, .solid, .cream, fluffy: true, aliases: "Westie"),
+        Breed(.dog, "Australian Cattle Dog", .blue, .pointed, 0.98, .speckles, .charcoal, earColor: .black, aliases: "Blue Heeler Red Heeler"),
         Breed(.cat, "Tabby", .ginger, .pointed, 0.84, .stripes, .cinnamon, aliases: "Domestic shorthair DSH orange mackerel"),
         Breed(.cat, "Siamese", .cream, .pointed, 0.89, .mask, .chocolate, earColor: .chocolate, aliases: "Meezer seal point colorpoint"),
         Breed(.cat, "Tuxedo", .black, .pointed, 0.84, .blaze, .snow, aliases: "Bicolor black and white"),
@@ -125,7 +132,14 @@ struct Pet: Codable, Equatable {
         Breed(.cat, "Singapura", .cream, .pointed, 1.1, .points, .sable, earColor: .sable, aliases: "Kucinta smallest cat sepia"),
         Breed(.cat, "Nebelung", .blue, .tufted, 0.9, .socks, .silver, fluffy: true, aliases: "Long-haired Russian Blue"),
         Breed(.cat, "Ragamuffin", .cream, .round, 0.76, .marbled, .cinnamon, earColor: .sable, fluffy: true, aliases: "Muffin teddy bear"),
-        Breed(.cat, "Toyger", .ginger, .round, 0.74, .stripes, .black, earColor: .black, aliases: "Toy tiger mini tiger")
+        Breed(.cat, "Toyger", .ginger, .round, 0.74, .stripes, .black, earColor: .black, aliases: "Toy tiger mini tiger"),
+        Breed(.cat, "Korat", .blue, .pointed, 1.04, .solid, .silver, aliases: "Si Sawat"),
+        Breed(.cat, "Khao Manee", .snow, .pointed, 1.06, .solid, .cream, aliases: "Diamond Eye"),
+        Breed(.cat, "British Longhair", .silver, .round, 0.86, .solid, .cream, fluffy: true),
+        Breed(.cat, "LaPerm", .honey, .tufted, 0.95, .marbled, .cinnamon, fluffy: true, aliases: "La Perm"),
+        Breed(.cat, "Burmilla", .snow, .round, 0.93, .points, .silver, earColor: .silver),
+        Breed(.cat, "Thai", .cream, .pointed, 1, .mask, .chocolate, earColor: .chocolate, aliases: "Old Style Siamese"),
+        Breed(.cat, "Chausie", .sable, .tufted, 0.76, .stripes, .charcoal, aliases: "Jungle Curl")
     ]
 
     static func breeds(for species: Species, matching query: String = "") -> [Breed] {

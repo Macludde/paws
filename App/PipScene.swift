@@ -205,6 +205,13 @@ private struct Silhouette {
             case "Nebelung": return Self(.catClassic, 0.92, 1.1, 0.98, 1.08, 33, -4)
             case "Ragamuffin": return Self(.catCob, 1.16, 0.96, 1.06, 1.2, 36, 5)
             case "Toyger": return Self(.catWild, 1.06, 1.04, 1.02, 1, 34, 0)
+            case "Korat": return Self(.catClassic, 0.9, 1.06, 1, 1.18, 33, -5)
+            case "Khao Manee": return Self(.catOriental, 0.87, 1.11, 0.95, 1.07, 32, 3)
+            case "British Longhair": return Self(.catCob, 1.19, 0.88, 1.09, 1.15, 37, 1)
+            case "LaPerm": return Self(.catCurly, 0.94, 1.08, 1.03, 1.08, 33, 6)
+            case "Burmilla": return Self(.catClassic, 1.03, 0.96, 1.04, 1.18, 36, -4)
+            case "Thai": return Self(.catClassic, 0.98, 1.09, 1.02, 1.12, 35, 4)
+            case "Chausie": return Self(.catWild, 0.88, 1.24, 0.91, 1, 32, -6)
             default: return Self(.catClassic)
             }
         }
@@ -253,6 +260,13 @@ private struct Silhouette {
         case "Maltese": return Self(.shaggy, 0.8, 0.87, 0.94, 1.18, 32, 7, smile: true)
         case "Collie": return Self(.wedge, 0.94, 1.28, 0.94, 0.93, 30, 0, smile: true)
         case "Mastiff": return Self(.jowls, 1.32, 1.12, 1.09, 0.91, 37, 2, smile: true)
+        case "Samoyed": return Self(.bear, 1.12, 1.05, 1.04, 1, 36, 1, smile: true)
+        case "Whippet": return Self(.hound, 0.73, 1.31, 0.88, 1.05, 30, -6)
+        case "Goldendoodle": return Self(.shaggy, 0.98, 1.11, 1.04, 1.04, 34, 6)
+        case "Akita": return Self(.wedge, 1.11, 1.08, 1.05, 0.89, 36, -4)
+        case "Newfoundland": return Self(.jowls, 1.23, 1.17, 1.06, 0.95, 39, -2)
+        case "West Highland White Terrier": return Self(.shaggy, 0.91, 0.82, 1.09, 1.11, 35, -7)
+        case "Australian Cattle Dog": return Self(.wedge, 1.02, 1.07, 0.99, 1.05, 34, 5)
         default: return Self()
         }
     }
@@ -750,8 +764,11 @@ private struct Portrait {
 
     private func iris(flipped: Bool) -> Int {
         switch pet.breed {
-        case "Turkish Angora", "Turkish Van": return flipped ? 0x85DFFF : 0xFFBB55
+        case "Khao Manee", "Turkish Angora", "Turkish Van": return flipped ? 0x85DFFF : 0xFFBB55
         case "Husky", "Siamese", "Ragdoll", "Birman", "Himalayan", "Balinese", "Snowshoe": return 0x85DFFF
+        case "Korat", "Burmilla", "LaPerm": return 0x9DE2A3
+        case "Thai": return 0x85DFFF
+        case "British Longhair", "Chausie": return 0xFFBB55
         case "Tonkinese": return 0x6BE4D8
         case "Bengal", "Russian Blue", "Norwegian Forest", "Egyptian Mau", "Oriental Shorthair",
              "Nebelung", "American Shorthair", "Singapura", "Sphynx", "Devon Rex": return 0x9DE2A3

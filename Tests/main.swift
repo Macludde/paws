@@ -3,7 +3,7 @@ import Foundation
 let original = Data(#"{"name":"Bean","species":"dog","breed":"Corgi","coat":"caramel"}"#.utf8)
 var avatar = try JSONDecoder().decode(Pet.self, from: original)
 precondition(avatar == Pet(name: "Bean") && avatar.design == .blaze && avatar.earCoat == .caramel)
-precondition(Pet.breeds(for: .cat).count == 43 && Pet.breeds(for: .dog).count == 43)
+precondition(Pet.breeds(for: .cat).count == 50 && Pet.breeds(for: .dog).count == 50)
 precondition(Pet.breeds(for: .dog, matching: "  fRENchie ").map(\.name) == ["French Bulldog"])
 precondition(Pet.breeds(for: .cat, matching: "Frenchie").isEmpty)
 precondition(Pet.breeds(for: .cat, matching: "forest").map(\.name).contains("Norwegian Forest"))
