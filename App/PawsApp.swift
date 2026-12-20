@@ -364,43 +364,24 @@ private struct OnboardingView: View {
                         .opacity(0.75)
                         .multilineTextAlignment(.center)
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Try starting with Social", systemImage: "lightbulb.fill").font(.headline)
-                    Text("For example, give Social 30 minutes and Facebook 5 of those minutes to check birthdays.")
-                        .font(.subheadline)
-                }
-                .card()
                 if draft.selection.isEmpty {
+                    if model.authorized {
+                        SuggestionReport().card()
+                    }
+                    Text("Search by app name in Screen Time, or tap the arrow beside a category to see its apps.")
+                        .font(.subheadline)
                     Button { picking = true } label: {
                         Label("Choose categories & apps", systemImage: "square.grid.2x2")
                     }
                     .buttonStyle(PillStyle())
+                    Text("Try 30 minutes for Social, with 5 of those minutes for Facebook.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
                 } else {
-                    HStack(spacing: 12) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(Color.moss)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(draft.selection.summary)
-                                .font(.headline)
-                            Text("You’ll group them and set daily times next.")
-                                .font(.caption)
-                                .opacity(0.7)
-                        }
-                        Spacer(minLength: 8)
-                        Button("Edit") { picking = true }
-                            .font(.subheadline.bold())
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 36)
-                            .background(Color.cream, in: Capsule())
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Edit selected apps and websites")
-                    }
-                    .card()
-                }
-                if model.authorized {
-                    SuggestionReport(onAdd: { picking = true }).card()
+                    SelectedActivities(selection: $draft.selection) { picking = true }
+                    Text("Next, set daily limits for your categories and individual apps.")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
                 }
             }
         case .limits:
@@ -729,6 +710,45 @@ private struct LimitsSheet: View {
     }
 }
 
+private struct SelectedActivities: View {
+    @Binding var selection: FamilyActivitySelection
+    let edit: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Selected").font(.headline)
+                Spacer()
+                Button("Add or edit", action: edit).buttonStyle(ChipStyle(filled: false))
+            }
+            ForEach(Array(selection.categoryTokens), id: \.self) { token in
+                row { Label(token) } remove: { selection.categoryTokens.remove(token) }
+            }
+            ForEach(Array(selection.applicationTokens), id: \.self) { token in
+                row { Label(token) } remove: { selection.applicationTokens.remove(token) }
+            }
+            ForEach(Array(selection.webDomainTokens), id: \.self) { token in
+                row { Label(token) } remove: { selection.webDomainTokens.remove(token) }
+            }
+        }
+        .card()
+    }
+
+    private func row<Content: View>(@ViewBuilder label: () -> Content, remove: @escaping () -> Void) -> some View {
+        HStack {
+            label().lineLimit(1)
+            Spacer()
+            Button(action: remove) {
+                Image(systemName: "minus.circle").frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove")
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Remove"), remove)
+    }
+}
+
 /// A separate selection lets someone expand a category and pick one app without
 /// replacing the whole-category token in the main Screen Time picker.
 private struct CategoryAppPicker: View {
@@ -815,14 +835,14 @@ private struct GroupEditor: View {
         let preview = model.preview(plan)
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                Button { pick() } label: { Label("Add", systemImage: "plus") }
+                Button { pick() } label: { Label("Choose apps", systemImage: "square.grid.2x2") }
                     .buttonStyle(ChipStyle())
                     .disabled(locked)
                     .accessibilityLabel("Add apps, categories or websites")
                 Button { startNaming(.create(moving: nil)) } label: { Label("New group", systemImage: "folder.badge.plus") }
                     .buttonStyle(ChipStyle(filled: false))
                 Spacer(minLength: 0)
-                if suggestions {
+                if suggestions && plan.selection.isEmpty {
                     Button { withAnimation(.snappy) { showingSuggestions.toggle() } } label: {
                         Image(systemName: showingSuggestions ? "lightbulb.fill" : "lightbulb")
                     }
@@ -831,8 +851,8 @@ private struct GroupEditor: View {
                     .accessibilityLabel(showingSuggestions ? "Hide suggestions" : "Show suggestions")
                 }
             }
-            if showingSuggestions && suggestions && !locked {
-                SuggestionReport(onAdd: { pick() })
+            if showingSuggestions && suggestions && plan.selection.isEmpty && !locked {
+                SuggestionReport()
                     .padding(12)
                     .background(Color.mint, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .transition(.opacity.combined(with: .move(edge: .top)))

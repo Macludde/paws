@@ -6,9 +6,7 @@ import SwiftUI
 @main
 struct PawsSuggestions: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
-        MostUsed(rank: 0)
-        MostUsed(rank: 1)
-        MostUsed(rank: 2)
+        MostUsed()
     }
 }
 
@@ -20,8 +18,7 @@ private struct Row: Identifiable {
 // Screen Time data stays in the report sandbox. Only the user's picker
 // selections can become rules in the main app.
 private struct MostUsed: DeviceActivityReportScene {
-    let rank: Int
-    var context: DeviceActivityReport.Context { .init("PawsSuggestion\(rank)") }
+    var context: DeviceActivityReport.Context { .init("PawsMostUsed") }
     let content: ([Row]) -> Suggestions = { Suggestions(rows: $0) }
 
     func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> [Row] {
@@ -36,7 +33,7 @@ private struct MostUsed: DeviceActivityReportScene {
                 }
             }
         }
-        return totals.sorted { $0.value > $1.value }.dropFirst(rank).prefix(1).map { Row(id: $0.key, seconds: $0.value) }
+        return totals.sorted { $0.value > $1.value }.prefix(3).map { Row(id: $0.key, seconds: $0.value) }
     }
 }
 

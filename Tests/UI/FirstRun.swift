@@ -45,6 +45,8 @@ final class FirstRun: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Choose categories & apps"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Next"].isEnabled)
+        XCTAssertTrue(app.staticTexts["Search by app name in Screen Time, or tap the arrow beside a category to see its apps."].exists)
+        XCTAssertFalse(app.buttons["Choose apps for suggestion 1"].exists)
         capture("Recommendations")
     }
 
