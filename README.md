@@ -2,6 +2,16 @@
 
 Paws is a free iPhone app for setting Screen Time limits without an account. Pick from 50 dogs and 50 cats, choose apps, categories or websites, and set a daily allowance. If you choose extra minutes, your pet uses energy and gets sleepy. There are no in-app purchases, ads, analytics or servers in this version.
 
+## A look inside
+
+<p>
+  <img src="docs/screenshots/today.png" width="30%" alt="Today with Mochi the corgi and a focus timer">
+  <img src="docs/screenshots/dog-or-cat.png" width="30%" alt="Choosing between 50 dogs and 50 cats">
+  <img src="docs/screenshots/cat-editor.png" width="30%" alt="Customizing an Abyssinian’s coat">
+</p>
+
+[Watch the walkthrough](docs/paws.mp4) · [See all eight screens](docs/screenshots/README.md)
+
 ## Using Paws
 
 - **Today** shows your pet, energy and focus timer. Energy returns to 100 overnight, at 03:00 local time. Each completed 15 minutes of Focus earns a star.
