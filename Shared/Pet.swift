@@ -6,6 +6,13 @@ struct Pet: Codable, Equatable {
     enum Coat: String, Codable, CaseIterable {
         case caramel, cream, charcoal, ginger, snow, silver, chocolate, black, honey, cinnamon, blue, sable
     }
+    static let starterNames = [
+        "Mochi", "Bean", "Luna", "Milo", "Pepper", "Coco", "Otis", "Maple", "Olive", "Finn",
+        "Poppy", "Biscuit", "Nori", "Pip", "Teddy", "Sunny", "Miso", "Clover", "Ziggy", "Scout",
+        "Willow", "Peanut", "Basil", "Tofu", "Hazel", "Louie", "Loki", "Pickles", "Honey", "Remy",
+        "Waffles", "Ruby", "Simba", "Boba", "Daisy", "Pixel", "Archie", "Nova", "Chai", "Pebble",
+        "Rocket", "Skye", "Pumpkin", "Alfie", "Ginger", "Sage", "Taco", "Mango", "Panda", "Kiwi"
+    ]
     var name = "Mochi"
     var species = Species.dog
     var breed = "Corgi"
@@ -190,8 +197,12 @@ struct Pet: Codable, Equatable {
         coat == other.coat && earCoat == other.earCoat && bibCoat == other.bibCoat && accentCoat == other.accentCoat
     }
 
+    func randomBreed(for species: Species) -> Breed? {
+        Self.breeds(for: species).filter { $0.name != breed }.randomElement()
+    }
+
     mutating func randomize(detailed: Bool) {
-        guard let item = Self.breeds(for: species).filter({ $0.name != breed }).randomElement() else { return }
+        guard let item = randomBreed(for: species) else { return }
         choose(item)
         let base = Coat.allCases.randomElement() ?? item.coat
         guard detailed else {

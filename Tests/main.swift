@@ -1,5 +1,15 @@
 import Foundation
 
+precondition(Pet.starterNames.count == 50 && Set(Pet.starterNames).count == 50)
+for name in Pet.starterNames {
+    var pet = Pet(name: name)
+    for species in [Pet.Species.dog, .cat, .cat, .dog] {
+        let choice = pet.randomBreed(for: species)!
+        precondition(choice.species == species && choice.name != pet.breed)
+        pet.choose(choice)
+        precondition(pet.name == name)
+    }
+}
 let original = Data(#"{"name":"Bean","species":"dog","breed":"Corgi","coat":"caramel"}"#.utf8)
 var avatar = try JSONDecoder().decode(Pet.self, from: original)
 precondition(avatar == Pet(name: "Bean") && avatar.design == .blaze && avatar.earCoat == .caramel)

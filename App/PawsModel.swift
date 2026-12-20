@@ -10,7 +10,7 @@ final class PawsModel: ObservableObject {
     @Published private(set) var plan = Plan()
     @Published private var pasture = Pasture()
     @Published private(set) var pet = UserDefaults.standard.data(forKey: "pet")
-        .flatMap { try? JSONDecoder().decode(Pet.self, from: $0) } ?? Pet()
+        .flatMap { try? JSONDecoder().decode(Pet.self, from: $0) } ?? Pet(name: Pet.starterNames.randomElement() ?? "Mochi")
 
     func save(pet: Pet) {
         self.pet = pet

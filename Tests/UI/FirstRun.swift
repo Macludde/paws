@@ -17,6 +17,17 @@ final class FirstRun: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Find a dog or cat breed'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Cat"].waitForExistence(timeout: 5))
         capture("Dog or cat")
+        let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Find a dog or cat breed'")).firstMatch
+        for species in ["Dog", "Cat"] {
+            app.buttons[species].tap()
+            let random = app.buttons["Randomize for me"]
+            XCTAssertTrue(random.waitForExistence(timeout: 5))
+            capture("Random \(species)")
+            random.tap()
+            XCTAssertTrue(app.buttons["Undo appearance change"].waitForExistence(timeout: 5))
+            app.buttons["Undo appearance change"].tap()
+            choose.tap()
+        }
         app.buttons["Cat"].tap()
         XCTAssertTrue(app.navigationBars["Cat breeds"].waitForExistence(timeout: 5))
         capture("Cat breeds")
@@ -26,6 +37,15 @@ final class FirstRun: XCTestCase {
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.buttons["Allow Screen Time"].waitForExistence(timeout: 5))
         capture("Screen Time permission")
+    }
+
+    @MainActor func testAppRecommendations() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-pick"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Choose categories & apps"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Next"].isEnabled)
+        capture("Recommendations")
     }
 
     @MainActor func testLocalDashboard() {

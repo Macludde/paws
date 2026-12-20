@@ -280,10 +280,27 @@ private struct BreedList: View {
 
     var body: some View {
         let results = Pet.breeds(for: species, matching: query).sorted { $0.name < $1.name }
-        List(results) { breed in
-            Button { select(breed) } label: { row(breed) }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(breed.name == pet.breed ? .isSelected : [])
+        List {
+            if query.isEmpty {
+                Section {
+                    Button {
+                        if let breed = pet.randomBreed(for: species) { select(breed) }
+                    } label: {
+                        Label("Randomize for me", systemImage: "dice.fill")
+                            .font(.headline).foregroundStyle(Color.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .contentShape(Rectangle())
+                    }
+                    .listRowBackground(Color.mint)
+                }
+            }
+            Section {
+                ForEach(results) { breed in
+                    Button { select(breed) } label: { row(breed) }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(breed.name == pet.breed ? .isSelected : [])
+                }
+            }
         }
         .overlay { if results.isEmpty { ContentUnavailableView.search(text: query) } }
         .scrollDismissesKeyboard(.immediately)

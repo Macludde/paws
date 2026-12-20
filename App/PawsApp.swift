@@ -212,6 +212,9 @@ private struct OnboardingView: View {
         _draft = State(initialValue: plan.draft)
         _pet = State(initialValue: pet)
         _step = State(initialValue: plan.onboarded ? .access : .pet)
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-preview-pick") { _step = State(initialValue: .pick) }
+        #endif
     }
 
     private var petName: String {
@@ -356,14 +359,20 @@ private struct OnboardingView: View {
                     Text("What keeps you scrolling?")
                         .font(.title.bold())
                         .multilineTextAlignment(.center)
-                    Text("Pick apps, categories or websites to limit. To limit just a few apps in a category, choose them one by one.")
+                    Text("Choose a whole category or just a few apps and websites. Each category starts at 30 minutes a day.")
                         .font(.subheadline)
                         .opacity(0.75)
                         .multilineTextAlignment(.center)
                 }
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Try starting with Social", systemImage: "lightbulb.fill").font(.headline)
+                    Text("For example, give Social 30 minutes and Facebook 5 of those minutes to check birthdays.")
+                        .font(.subheadline)
+                }
+                .card()
                 if draft.selection.isEmpty {
                     Button { picking = true } label: {
-                        Label("Choose apps & websites", systemImage: "square.grid.2x2")
+                        Label("Choose categories & apps", systemImage: "square.grid.2x2")
                     }
                     .buttonStyle(PillStyle())
                 } else {
@@ -390,6 +399,9 @@ private struct OnboardingView: View {
                     }
                     .card()
                 }
+                if model.authorized {
+                    SuggestionReport(onAdd: { picking = true }).card()
+                }
             }
         case .limits:
             VStack(spacing: 18) {
@@ -397,7 +409,7 @@ private struct OnboardingView: View {
                     Text("Daily limits")
                         .font(.title.bold())
                         .multilineTextAlignment(.center)
-                    Text("Tap a time to adjust it. Drag apps or sites between groups, or tap an app to give it its own stricter limit.")
+                    Text("Tap a time to change it. An app’s own limit counts toward its group, not on top of it.")
                         .font(.subheadline)
                         .opacity(0.75)
                         .multilineTextAlignment(.center)
@@ -717,6 +729,33 @@ private struct LimitsSheet: View {
     }
 }
 
+/// A separate selection lets someone expand a category and pick one app without
+/// replacing the whole-category token in the main Screen Time picker.
+private struct CategoryAppPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection = FamilyActivitySelection()
+    let add: (Set<ApplicationToken>) -> Void
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 8) {
+                Text("Expand the same category and choose individual apps. Apps you already track will move here and keep their own limits.")
+                    .font(.subheadline).padding(.horizontal)
+                FamilyActivityPicker(selection: $selection)
+            }
+            .navigationTitle("Add an app limit")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { add(selection.applicationTokens); dismiss() }
+                        .disabled(selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty)
+                }
+            }
+        }
+    }
+}
+
 /// Edits groups and per-app limits in a draft plan on one dense page. A single picker adds apps, categories and
 /// sites, which the plan places in a fitting group (or the group the picker was opened for). Rows drag between
 /// groups; tapping a limit opens its wheels inline. Moves apply at once, keeping a stricter old limit for a day.
@@ -758,6 +797,7 @@ private struct GroupEditor: View {
         let destinations: [LimitGroup]
     }
 
+    @State private var appTarget: LimitGroup?
     @State private var moveChoice: MoveChoice?
     @State private var naming: Naming?
     @State private var name = ""
@@ -807,6 +847,21 @@ private struct GroupEditor: View {
         .animation(.snappy, value: plan.rules.map(\.id))
         .animation(.snappy, value: plan.groups.map(\.id))
         .animation(.snappy, value: open)
+        .sheet(item: $appTarget) { group in
+            CategoryAppPicker { tokens in
+                guard !locked, let current = plan.group(group.id) else { return }
+                for token in tokens {
+                    plan.selection.applicationTokens.insert(token)
+                    if let index = plan.rules.firstIndex(where: { $0.token == token }) {
+                        plan.rules[index].groupID = current.id
+                        if plan.rules[index].minutes < 0 { plan.rules[index].minutes = min(5, current.minutes) }
+                    } else {
+                        plan.rules.append(AppRule(token: token, minutes: min(5, current.minutes), groupID: current.id))
+                    }
+                }
+                if let rule = plan.rules.first(where: { tokens.contains($0.token) }) { open = .app(rule.id) }
+            }
+        }
         .sheet(item: $moveChoice) { choice in
             // Native menus flatten labels into strings. Screen Time category
             // names are private views, so render them in a regular SwiftUI list.
@@ -921,6 +976,12 @@ private struct GroupEditor: View {
                 Divider().opacity(0.5)
                 siteRow(site, others: others)
             }
+            if group.category != nil && !locked {
+                Button { appTarget = group } label: {
+                    Label("Add an app limit", systemImage: "plus.circle.fill")
+                        .font(.subheadline.bold()).frame(minHeight: 44)
+                }
+            }
             if apps.isEmpty && sites.isEmpty && group.category == nil {
                 Text("Drag apps here")
                     .font(.caption)
@@ -952,7 +1013,7 @@ private struct GroupEditor: View {
             HStack(spacing: 6) {
                 Label(rule.token).font(.subheadline).lineLimit(1)
                 Spacer(minLength: 4)
-                limitChip(rule.minutes < 0 ? "Shared" : rule.minutes == 0 ? "Blocked" : minutesText(rule.minutes),
+                limitChip(rule.minutes < 0 ? "Set app limit" : rule.minutes == 0 ? "Blocked" : minutesText(rule.minutes),
                           open: isOpen, faint: rule.minutes < 0) {
                     toggle(.app(rule.id))
                 }
@@ -979,7 +1040,7 @@ private struct GroupEditor: View {
                     Picker("Limit", selection: Binding {
                         binding.wrappedValue.minutes >= 0
                     } set: { own in
-                        binding.wrappedValue.minutes = own ? min(max(group.minutes, 0), 1440) : -1
+                        binding.wrappedValue.minutes = own ? min(max(group.minutes, 0), 5) : -1
                     }) {
                         Text("Group time only").tag(false)
                         Text("Own limit too").tag(true)
