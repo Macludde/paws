@@ -158,20 +158,25 @@ private struct RootView: View {
     @Environment(\.scenePhase) private var phase
     private let tick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
-    private var showToday: Bool {
-        #if DEBUG && targetEnvironment(simulator)
-        if ProcessInfo.processInfo.arguments.contains("-preview-today") { return true }
-        #endif
-        return model.authorized && model.plan.onboarded
-    }
-
     var body: some View {
         ZStack {
             Color.cream.ignoresSafeArea()
-            if showToday {
-                HomeView()
-            } else {
-                OnboardingView(plan: model.plan, pet: model.pet)
+            switch model.startup {
+            case .pending, .loading:
+                Image(systemName: "pawprint.fill")
+                    .font(.largeTitle)
+                    .accessibilityLabel("Opening Paws")
+            case .failed:
+                VStack(spacing: 16) {
+                    Text("Couldn’t load your settings.").font(.headline)
+                    Button("Try again") { model.refresh() }.buttonStyle(ChipStyle())
+                }
+            case .ready:
+                if model.authorized && model.plan.onboarded {
+                    HomeView()
+                } else {
+                    OnboardingView(plan: model.plan, pet: model.pet)
+                }
             }
         }
         .onChange(of: phase, initial: true) { _, phase in

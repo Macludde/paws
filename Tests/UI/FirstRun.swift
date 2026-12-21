@@ -11,6 +11,7 @@ final class FirstRun: XCTestCase {
     @MainActor func testSetupBeforeScreenTime() {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-preview-setup"]
         app.launch()
         XCTAssertTrue(app.buttons["Randomize"].waitForExistence(timeout: 10))
         capture("Choose a pet")
@@ -48,6 +49,25 @@ final class FirstRun: XCTestCase {
         XCTAssertTrue(app.staticTexts["Search by app name in Screen Time, or tap the arrow beside a category to see its apps."].exists)
         XCTAssertFalse(app.buttons["Choose apps for suggestion 1"].exists)
         capture("Recommendations")
+    }
+
+    @MainActor func testReturningUserSkipsSetupDuringSlowLaunch() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-today", "-slow-launch"]
+        app.launch()
+        XCTAssertTrue(app.images["Opening Paws"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Randomize"].exists)
+        XCTAssertFalse(app.buttons["Allow Screen Time"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor func testReturningUserCanReconnectWithoutSetup() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-reconnect"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Reconnect Screen Time"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Randomize"].exists)
     }
 
     @MainActor func testLocalDashboard() {

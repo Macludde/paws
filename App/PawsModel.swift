@@ -6,6 +6,8 @@ import ManagedSettings
 
 @MainActor
 final class PawsModel: ObservableObject {
+    enum Startup { case pending, loading, ready, failed }
+    @Published private(set) var startup = Startup.pending
     @Published private(set) var authorized = false
     @Published private(set) var plan = Plan()
     @Published private var pasture = Pasture()
@@ -71,6 +73,53 @@ final class PawsModel: ObservableObject {
     }
 
     func refresh() {
+        switch startup {
+        case .loading: return
+        case .ready: refreshScreenTime()
+        case .pending, .failed:
+            // Restore before routing, even if permission was revoked. Returning users
+            // should reconnect rather than start over, and needn't wait for monitoring.
+            startup = .loading
+            worker.async { [weak self] in
+                let result = Result { try PawsModel.initialState() }
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    switch result {
+                    case .success(let state):
+                        self.display(state)
+                        self.refreshScreenTime()
+                        self.startup = .ready
+                    case .failure:
+                        self.startup = .failed
+                    }
+                }
+            }
+        }
+    }
+
+    private nonisolated static func initialState() throws -> PawsState {
+        #if DEBUG && targetEnvironment(simulator)
+        // Unsigned UI tests have no shared container or Screen Time grant.
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-slow-launch") { Thread.sleep(forTimeInterval: 3) }
+        if args.contains("-preview-today") || args.contains("-preview-reconnect") {
+            var state = PawsState()
+            state.plan.onboarded = true
+            return state
+        }
+        if args.contains("-preview-setup") || args.contains("-preview-pick") { return PawsState() }
+        #endif
+        return try PawsState.snapshot()
+    }
+
+    private func refreshScreenTime() {
+        #if DEBUG && targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-preview-today") || args.contains("-preview-reconnect") {
+            authorized = args.contains("-preview-today")
+            return
+        }
+        #endif
         let status = AuthorizationCenter.shared.authorizationStatus
         authorized = status == .approved
         // Older installations may still have the broader grant. Never request it or read raw usage.
@@ -107,6 +156,13 @@ final class PawsModel: ObservableObject {
         }
     }
 
+    private func display(_ state: PawsState) {
+        if plan != state.plan { plan = state.plan }
+        pasture = state.pasture
+        request = state.requestToken.flatMap { state.plan.rule(for: $0) }
+        requestGroup = state.requestGroupID.flatMap { state.plan.group($0) }
+    }
+
     private func perform(saving: Bool = false,
                          completion: ((Result<Void, Error>) -> Void)? = nil,
                          _ work: @escaping () throws -> PawsState) {
@@ -124,10 +180,7 @@ final class PawsModel: ObservableObject {
                 guard self.authorized else { return }
                 switch result {
                 case .success(let state):
-                    if self.plan != state.plan { self.plan = state.plan }
-                    self.pasture = state.pasture
-                    self.request = state.requestToken.flatMap { state.plan.rule(for: $0) }
-                    self.requestGroup = state.requestGroupID.flatMap { state.plan.group($0) }
+                    self.display(state)
                 case .failure(let error):
                     if completion == nil { self.error = error.localizedDescription }
                 }
