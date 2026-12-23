@@ -12,4 +12,4 @@ Paws stores your pet, limits, schedule, activity totals, focus sessions and ener
 
 Change selections and settings in Paws. Turn off Paws access under iPhone Settings → Screen Time to stop enforcement. Deleting the app removes its local app data. Keychain items may survive deletion. Apple's Screen Time records and any backups managed by iOS are separate from Paws.
 
-For questions, contact the developer through the support link on the App Store listing. Do not send PINs or private Screen Time details.
+For questions, see [Paws support](SUPPORT.md). Do not send PINs or private Screen Time details.

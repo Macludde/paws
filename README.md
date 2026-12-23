@@ -39,4 +39,4 @@ The simulator is for UI checks, not real Screen Time enforcement. The test-only 
 
 ## Privacy and licensing
 
-Read [how data is handled](PRIVACY.md). Paws is **source-available**, not open source. The [license](LICENSE) permits personal, noncommercial use and private modifications. Redistribution and commercial use require permission. Please read the [contribution terms](CONTRIBUTING.md) before sending changes.
+Read [how data is handled](PRIVACY.md) or [get help](SUPPORT.md). Paws is **source-available**, not open source. The [license](LICENSE) permits personal, noncommercial use and private modifications. Redistribution and commercial use require permission. Please read the [contribution terms](CONTRIBUTING.md) before sending changes.
