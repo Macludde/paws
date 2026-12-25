@@ -14,6 +14,7 @@ cleanup() {
         wait "$recorder" || true
     fi
     xcrun simctl delete "$phone" || true
+    [[ -z ${large:-} ]] || xcrun simctl delete "$large" || true
     rm -rf "$work"
 }
 trap cleanup EXIT
@@ -24,6 +25,27 @@ xcrun simctl bootstatus "$phone" -b
 xcrun simctl io "$phone" recordVideo --codec=h264 --force "$out/preview.mp4" &
 recorder=$!
 result=0
-xcodebuild "${args[@]}" -resultBundlePath "$out/Preview.xcresult" test-without-building || result=$?
+xcodebuild "${args[@]}" -resultBundlePath "$out/Preview.xcresult" -skip-testing:PawsUITests/StoreShots test-without-building || result=$?
 xcrun xcresulttool export attachments --path "$out/Preview.xcresult" --output-path "$out/screens"
+kill -INT "$recorder" 2>/dev/null || true
+wait "$recorder" || true
+recorder=
+xcrun simctl shutdown "$phone"
+
+# App Store source screens at 1320 x 2868, saved as screens/store-NAME.png.
+large=$(xcrun simctl create 'Paws store' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
+xcrun simctl boot "$large"
+xcrun simctl bootstatus "$large" -b
+xcrun simctl status_bar "$large" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4
+xcodebuild "${args[@]/id=$phone/id=$large}" -resultBundlePath "$work/Store.xcresult" -only-testing:PawsUITests/StoreShots test-without-building || result=$?
+xcrun xcresulttool export attachments --path "$work/Store.xcresult" --output-path "$work/store"
+/usr/bin/python3 - "$work/store" "$out/screens" <<'PY'
+import json, pathlib, shutil, sys
+source, target = map(pathlib.Path, sys.argv[1:])
+for test in json.loads((source / 'manifest.json').read_text()):
+    for item in test['attachments']:
+        name = item['suggestedHumanReadableName'].split('_')[0]
+        if name.startswith('store-'):
+            shutil.copy(source / item['exportedFileName'], target / (name + '.png'))
+PY
 exit "$result"

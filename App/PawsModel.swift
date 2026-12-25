@@ -107,16 +107,51 @@ final class PawsModel: ObservableObject {
             state.plan.onboarded = true
             return state
         }
+        if args.contains("-preview-store") { return storeState(args) }
         if args.contains("-preview-setup") || args.contains("-preview-pick") { return PawsState() }
         #endif
         return try PawsState.snapshot()
     }
+
+    #if DEBUG && targetEnvironment(simulator)
+    /// Sample week for App Store screenshots. The simulator has no real Screen Time activity.
+    private nonisolated static func storeState(_ args: [String]) -> PawsState {
+        let now = Date()
+        var state = PawsState()
+        state.plan.onboarded = true
+        let used = [("Social", 30, [48, 41, 44, 35, 31, 27, 18]), ("Entertainment", 45, [52, 40, 38, 45, 30, 34, 25]),
+                    ("Games", 20, [22, 20, 12, 18, 15, 8, 6])]
+        for (name, limit, week) in used {
+            let group = LimitGroup(name: name, minutes: limit)
+            state.plan.groups.append(group)
+            for (index, minutes) in week.enumerated() {
+                state.pasture.record(group: group.id, minutes: minutes, at: now.addingTimeInterval(Double(index - 6) * 86_400))
+            }
+        }
+        if args.contains("-asleep") {
+            // Thirty extra minutes at 3 energy each leave the pet with 10.
+            for minutes in [20, 10] {
+                _ = state.pasture.buy(minutes: minutes, rate: 3, for: state.plan.groups[0].id, at: now)
+            }
+            state.pasture.record(group: state.plan.groups[0].id, minutes: 58, at: now)
+        }
+        if args.contains("-focusing") {
+            state.pasture.session = Session(end: now.addingTimeInterval(25 * 60), minutes: 30)
+        }
+        return state
+    }
+    #endif
 
     private func refreshScreenTime() {
         #if DEBUG && targetEnvironment(simulator)
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-preview-today") || args.contains("-preview-reconnect") {
             authorized = args.contains("-preview-today")
+            return
+        }
+        if args.contains("-preview-store") {
+            authorized = true
+            pet = Pet()
             return
         }
         #endif
