@@ -119,13 +119,16 @@ final class PawsModel: ObservableObject {
         let now = Date()
         var state = PawsState()
         state.plan.onboarded = true
-        let used = [("Social", 30, [48, 41, 44, 35, 31, 27, 18]), ("Entertainment", 45, [52, 40, 38, 45, 30, 34, 25]),
+        var used = [("Social", 30, [48, 41, 44, 35, 31, 27, 18]), ("Entertainment", 45, [52, 40, 38, 45, 30, 34, 25]),
                     ("Games", 20, [22, 20, 12, 18, 15, 8, 6])]
+        if args.contains("-many-limits") {
+            used += [("Short videos", 15, [15]), ("News", 20, [9]), ("Shopping", 10, [4]), ("Dating", 25, [12]), ("Sports", 30, [21])]
+        }
         for (name, limit, week) in used {
             let group = LimitGroup(name: name, minutes: limit)
             state.plan.groups.append(group)
             for (index, minutes) in week.enumerated() {
-                state.pasture.record(group: group.id, minutes: minutes, at: now.addingTimeInterval(Double(index - 6) * 86_400))
+                state.pasture.record(group: group.id, minutes: minutes, at: now.addingTimeInterval(Double(index - week.count + 1) * 86_400))
             }
         }
         for (offset, minutes) in [(-6, 15), (-5, 30), (-4, 45), (-3, 30), (-2, 60), (-1, 45)] {

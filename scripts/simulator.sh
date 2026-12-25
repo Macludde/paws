@@ -36,7 +36,7 @@ xcrun simctl shutdown "$phone"
 large=$(xcrun simctl create 'Paws store' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
 xcrun simctl boot "$large"
 xcrun simctl bootstatus "$large" -b
-xcrun simctl status_bar "$large" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4
+xcrun simctl status_bar "$large" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4
 xcodebuild "${args[@]/id=$phone/id=$large}" -resultBundlePath "$work/Store.xcresult" -only-testing:PawsUITests/StoreShots test-without-building || result=$?
 xcrun xcresulttool export attachments --path "$work/Store.xcresult" --output-path "$work/store"
 /usr/bin/python3 - "$work/store" "$out/screens" <<'PY'

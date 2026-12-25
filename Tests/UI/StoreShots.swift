@@ -23,9 +23,6 @@ final class StoreShots: XCTestCase {
         let app = open("-preview-store", "-focusing")
         XCTAssertTrue(app.buttons["End early"].waitForExistence(timeout: 10))
         capture("today")
-        app.tabBars.buttons["Limits"].tap()
-        XCTAssertTrue(app.staticTexts["Social"].waitForExistence(timeout: 5))
-        capture("limits")
         app.tabBars.buttons["Activity"].tap()
         XCTAssertTrue(app.staticTexts["Last 7 days"].waitForExistence(timeout: 5))
         capture("activity")
@@ -35,6 +32,14 @@ final class StoreShots: XCTestCase {
         app.buttons["Privacy"].tap()
         XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
         capture("privacy")
+    }
+
+    @MainActor func testLimits() {
+        let app = open("-preview-store", "-many-limits")
+        XCTAssertTrue(app.tabBars.buttons["Limits"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Limits"].tap()
+        XCTAssertTrue(app.staticTexts["Sports"].waitForExistence(timeout: 5))
+        capture("limits")
     }
 
     @MainActor func testAsleep() {
