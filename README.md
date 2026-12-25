@@ -4,15 +4,13 @@ Paws is a free iPhone app for setting Screen Time limits without an account. Pic
 
 ## A look inside
 
-These previews are from an earlier build. The current Today screen no longer shows a score.
-
 <p>
-  <img src="docs/screenshots/today.png" width="30%" alt="Today with Mochi the corgi and a focus timer">
-  <img src="docs/screenshots/dog-or-cat.png" width="30%" alt="Choosing between 50 dogs and 50 cats">
-  <img src="docs/screenshots/cat-editor.png" width="30%" alt="Customizing an Abyssinian’s coat">
+  <img src="store/final/1-asleep.png" width="30%" alt="Mochi the corgi asleep after too many extra minutes">
+  <img src="store/final/5-editor.png" width="30%" alt="Customizing a Bengal cat">
+  <img src="store/final/6-activity.png" width="30%" alt="A week of scrolling, focus and pet moods">
 </p>
 
-[Watch the walkthrough](docs/paws.mp4) · [See the screenshot gallery](docs/screenshots/README.md)
+[Watch the walkthrough](docs/paws.mp4) · [See more screens from an earlier build](docs/screenshots/README.md)
 
 ## Using Paws
 
