@@ -1386,8 +1386,8 @@ private struct HomeView: View {
             }
             .tabItem { Label("Limits", systemImage: "hourglass") }
             section("Activity") {
-                TodayCard()
                 InsightsCard()
+                TodayCard()
             }
             .tabItem { Label("Activity", systemImage: "chart.bar.fill") }
         }
@@ -1893,6 +1893,18 @@ private struct FocusCard: View {
 private struct InsightsCard: View {
     @EnvironmentObject private var model: PawsModel
 
+    /// Days without any activity keep full energy, so they don't count as good days.
+    private func tracked(_ day: Day) -> Bool { day.total > 0 || day.focus > 0 || day.spent > 0 }
+
+    private func recap(_ days: [Day]) -> String {
+        let name = model.pet.name
+        let known = days.filter(tracked)
+        let asleep = known.filter { PipMood(energy: $0.energy) == .empty }.count
+        if known.isEmpty { return "\(name) is ready for your first day." }
+        if asleep == 0 { return known.count == 7 ? "\(name) stayed awake all week!" : "\(name) has stayed awake so far!" }
+        return "\(name) fell asleep on \(asleep) \(asleep == 1 ? "day" : "days")."
+    }
+
     var body: some View {
         let days = model.history
         let peak = max(days.map { max($0.total, $0.focus) }.max() ?? 0, 1)
@@ -1900,7 +1912,13 @@ private struct InsightsCard: View {
         let focused = days.map(\.focus).reduce(0, +)
 
         VStack(alignment: .leading, spacing: 16) {
-            Text("Last 7 days").font(.headline).opacity(0.7)
+            PipScene(mood: PipMood(energy: model.energy), pet: model.pet)
+                .frame(height: 170)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Last 7 days").font(.subheadline.bold()).opacity(0.6)
+                Text(recap(days)).font(.system(.title3, design: .rounded, weight: .bold))
+            }
             HStack(spacing: 24) {
                 Stat(value: minutesText(average), label: "min. daily usage (avg.)")
                 Stat(value: minutesText(focused), label: "focused")
@@ -1908,6 +1926,10 @@ private struct InsightsCard: View {
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(days, id: \.date) { day in
                     VStack(spacing: 6) {
+                        PipScene(mood: PipMood(energy: day.energy), pet: model.pet)
+                            .aspectRatio(1, contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .opacity(tracked(day) ? 1 : 0.3)
                         HStack(alignment: .bottom, spacing: 3) {
                             Bar(value: day.total, peak: peak, color: .ink)
                             Bar(value: day.focus, peak: peak, color: .moss)
@@ -1919,7 +1941,7 @@ private struct InsightsCard: View {
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.total) minutes scrolling, \(day.focus) minutes focus")
+                    .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.total) minutes scrolling, \(day.focus) minutes focus, \(day.energy) energy left")
                 }
             }
             HStack(spacing: 16) {
@@ -2120,7 +2142,7 @@ private struct SettingsView: View {
                 case .limits:
                     LimitsPage(plan: $draft)
                 case .privacy:
-                    PrivacyView()
+                    PrivacyView(pet: pet)
                         .toolbarBackground(Color.cream, for: .navigationBar)
                 }
             }

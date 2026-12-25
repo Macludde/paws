@@ -29,6 +29,12 @@ final class StoreShots: XCTestCase {
         app.tabBars.buttons["Activity"].tap()
         XCTAssertTrue(app.staticTexts["Last 7 days"].waitForExistence(timeout: 5))
         capture("activity")
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        app.buttons["Privacy"].tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        capture("privacy")
     }
 
     @MainActor func testAsleep() {

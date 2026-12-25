@@ -128,6 +128,18 @@ final class PawsModel: ObservableObject {
                 state.pasture.record(group: group.id, minutes: minutes, at: now.addingTimeInterval(Double(index - 6) * 86_400))
             }
         }
+        for (offset, minutes) in [(-6, 15), (-5, 30), (-4, 45), (-3, 30), (-2, 60), (-1, 45)] {
+            let end = now.addingTimeInterval(Double(offset) * 86_400)
+            state.pasture.session = Session(end: end, minutes: minutes)
+            state.pasture.settle(at: now)
+        }
+        // Two weaker days early in the week: asleep, then sleepy.
+        for (offset, purchases) in [(-6, [20, 10]), (-4, [15])] {
+            for minutes in purchases {
+                _ = state.pasture.buy(minutes: minutes, rate: 3, for: state.plan.groups[0].id,
+                                      at: now.addingTimeInterval(Double(offset) * 86_400))
+            }
+        }
         if args.contains("-asleep") {
             // Thirty extra minutes at 3 energy each leave the pet with 10.
             for minutes in [20, 10] {
