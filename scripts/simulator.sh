@@ -2,6 +2,8 @@
 # Build and test a clean simulator. No Apple account or signing credentials required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Keep an idle Mac awake until this script ends.
+caffeinate -i -w $$ &
 xcodegen generate
 work=$(mktemp -d)
 mkdir -p build
