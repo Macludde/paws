@@ -13,7 +13,31 @@ final class FirstRun: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-preview-setup"]
         app.launch()
+        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        capture("Welcome")
+        app.buttons["Get started"].tap()
+        let more = app.buttons["Try it: 10 more minutes"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        XCTAssertTrue(more.isHittable)
+        Thread.sleep(forTimeInterval: 1)
+        capture("How it works")
+        for energy in [70, 40, 10] {
+            more.tap()
+            XCTAssertTrue(app.staticTexts["\(energy) energy"].waitForExistence(timeout: 5))
+        }
+        XCTAssertTrue(app.staticTexts["Your pet is fast asleep."].exists)
+        Thread.sleep(forTimeInterval: 1)
+        capture("How it works asleep")
+        app.buttons["Sleep until morning"].tap()
+        XCTAssertTrue(app.staticTexts["100 energy"].waitForExistence(timeout: 5))
+        app.buttons["Meet your pet"].tap()
         XCTAssertTrue(app.buttons["Randomize"].waitForExistence(timeout: 10))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.buttons["Meet your pet"].waitForExistence(timeout: 5))
+        app.buttons["Meet your pet"].tap()
+        XCTAssertTrue(app.buttons["Randomize"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
         capture("Choose a pet")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Find a dog or cat breed'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Cat"].waitForExistence(timeout: 5))
@@ -57,6 +81,7 @@ final class FirstRun: XCTestCase {
         app.launchArguments = ["-preview-today", "-slow-launch"]
         app.launch()
         XCTAssertTrue(app.images["Opening Paws"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Get started"].exists)
         XCTAssertFalse(app.buttons["Randomize"].exists)
         XCTAssertFalse(app.buttons["Allow Screen Time"].exists)
         XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
@@ -67,6 +92,7 @@ final class FirstRun: XCTestCase {
         app.launchArguments = ["-preview-reconnect"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Reconnect Screen Time"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Get started"].exists)
         XCTAssertFalse(app.buttons["Randomize"].exists)
     }
 

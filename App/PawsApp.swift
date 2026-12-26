@@ -200,7 +200,7 @@ private struct RootView: View {
 
 private struct OnboardingView: View {
     private enum Step: Int, Hashable {
-        case pet, access, pick, limits, finish
+        case welcome, how, pet, access, pick, limits, finish
     }
 
     @EnvironmentObject private var model: PawsModel
@@ -211,12 +211,13 @@ private struct OnboardingView: View {
     @State private var includeAccess = true
     @State private var picking = false
     @State private var authorizing = false
+    @State private var demoEnergy = fullEnergy
 
     init(plan: Plan, pet: Pet) {
         reauthorizing = plan.onboarded
         _draft = State(initialValue: plan.draft)
         _pet = State(initialValue: pet)
-        _step = State(initialValue: plan.onboarded ? .access : .pet)
+        _step = State(initialValue: plan.onboarded ? .access : .welcome)
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-preview-pick") { _step = State(initialValue: .pick) }
         #endif
@@ -226,13 +227,15 @@ private struct OnboardingView: View {
         pet.named?.name ?? "your pet"
     }
 
+    private var beforeAccess: Bool { step.rawValue < Step.access.rawValue }
+
     private var steps: [Step] {
-        includeAccess ? [.pet, .access, .pick, .limits, .finish] : [.pet, .pick, .limits, .finish]
+        includeAccess ? [.how, .pet, .access, .pick, .limits, .finish] : [.how, .pet, .pick, .limits, .finish]
     }
 
     var body: some View {
         VStack(spacing: 20) {
-            if !reauthorizing {
+            if !reauthorizing && step != .welcome {
                 progressHeader
             }
 
@@ -242,7 +245,7 @@ private struct OnboardingView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            .defaultScrollAnchor(step == .access ? .center : .top)
+            .defaultScrollAnchor(step == .access || step == .welcome ? .center : .top)
             .id(step)
             .transition(.opacity)
 
@@ -252,14 +255,14 @@ private struct OnboardingView: View {
         .animation(.easeInOut(duration: 0.25), value: step)
         .familyActivityPicker(isPresented: $picking, selection: $draft.selection)
         .onAppear {
-            if !reauthorizing && step == .pet && model.authorized {
+            if !reauthorizing && beforeAccess && model.authorized {
                 includeAccess = false
             }
         }
         .onChange(of: draft.selection) { _, _ in draft.resync(restoring: model.rules) }
         .onChange(of: model.authorized) { _, authorized in
             guard authorized else { return }
-            if step == .pet && !reauthorizing {
+            if beforeAccess && !reauthorizing {
                 includeAccess = false
             } else if step == .access && !reauthorizing {
                 step = .pick
@@ -270,16 +273,12 @@ private struct OnboardingView: View {
     private var progressHeader: some View {
         let currentIndex = steps.firstIndex(of: step) ?? 0
         return HStack(spacing: 8) {
-            if step != .pet {
-                Button(action: goBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.headline)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Back")
-            } else {
-                Color.clear.frame(width: 44, height: 44)
+            Button(action: goBack) {
+                Image(systemName: "chevron.left")
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
             }
+            .accessibilityLabel("Back")
             Spacer()
             HStack(spacing: 8) {
                 ForEach(Array(steps.enumerated()), id: \.element) { index, _ in
@@ -298,7 +297,9 @@ private struct OnboardingView: View {
 
     private func goBack() {
         switch step {
-        case .pet: break
+        case .welcome: break
+        case .how: step = .welcome
+        case .pet: step = .how
         case .access, .pick: step = .pet
         case .limits: step = .pick
         case .finish: step = .limits
@@ -307,13 +308,42 @@ private struct OnboardingView: View {
 
     @ViewBuilder private var page: some View {
         switch step {
+        case .welcome:
+            VStack(spacing: 24) {
+                PipScene(mood: .happy, pet: pet)
+                    .aspectRatio(1, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(spacing: 10) {
+                    Text("Welcome to Paws")
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    Text("Scroll less, with a little help from a pet who’d rather you stayed off your phone.")
+                        .font(.body)
+                        .opacity(0.75)
+                }
+                .multilineTextAlignment(.center)
+            }
+        case .how:
+            VStack(spacing: 18) {
+                Text("How Paws works")
+                    .font(.title.bold())
+                    .multilineTextAlignment(.center)
+                energyDemo
+                VStack(alignment: .leading, spacing: 14) {
+                    accessRow(icon: "hourglass", title: "Set daily limits", detail: "Pick the apps that eat your time. They’re blocked when their time is up.")
+                    accessRow(icon: "bolt.fill", title: "Extra minutes cost energy", detail: "You can always ask for more, but it makes your pet sleepy.")
+                    accessRow(icon: "moon.stars.fill", title: "Every day is a fresh start", detail: "Limits and energy reset overnight, at 03:00.")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+            }
         case .pet:
             VStack(spacing: 12) {
                 VStack(spacing: 6) {
                     Text(pet.named.map { "Meet \($0.name)" } ?? "Meet your pet")
                         .font(.title.bold())
                         .multilineTextAlignment(.center)
-                    Text("\(pet.named?.name ?? "Your pet") starts each day with \(fullEnergy) energy. Extra screen time makes them sleepy.")
+                    Text("Pick a breed, name and colors. You can change them later.")
                         .font(.subheadline)
                         .opacity(0.75)
                         .multilineTextAlignment(.center)
@@ -448,6 +478,40 @@ private struct OnboardingView: View {
         }
     }
 
+    /// Lets people feel the trade before they set anything up. Uses the default price of extra time.
+    private var energyDemo: some View {
+        let mood = PipMood(energy: demoEnergy)
+        let spend = 10 * Plan().costPerMinute
+        let canSpend = demoEnergy >= spend
+        return VStack(spacing: 12) {
+            PipScene(mood: mood, pet: pet)
+                .aspectRatio(16 / 10, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .accessibilityHidden(true)
+            HStack {
+                Text(mood.line(for: "Your pet"))
+                Spacer()
+                Text("\(demoEnergy) energy")
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            .font(.subheadline.bold())
+            ProgressView(value: Double(demoEnergy), total: Double(fullEnergy))
+                .tint(demoEnergy >= 25 ? Color.moss : Color.gold)
+                .accessibilityLabel("Energy")
+                .accessibilityValue("\(demoEnergy) of \(fullEnergy)")
+            Button {
+                demoEnergy = canSpend ? demoEnergy - spend : fullEnergy
+            } label: {
+                Label(canSpend ? "Try it: 10 more minutes" : "Sleep until morning", systemImage: canSpend ? "plus" : "sunrise.fill")
+            }
+            .buttonStyle(PillStyle(filled: false))
+        }
+        .card()
+        .animation(.snappy, value: demoEnergy)
+        .sensoryFeedback(.selection, trigger: demoEnergy)
+    }
+
     private var difficultyPreview: some View {
         let cost = draft.costPerMinute
         let afterTen = cost == 0 ? fullEnergy : max(0, fullEnergy - 10 * cost)
@@ -478,6 +542,12 @@ private struct OnboardingView: View {
 
     @ViewBuilder private var action: some View {
         switch step {
+        case .welcome:
+            Button("Get started") { step = .how }
+                .buttonStyle(PillStyle())
+        case .how:
+            Button("Meet your pet") { step = .pet }
+                .buttonStyle(PillStyle())
         case .pet:
             Button("Continue") {
                 guard let named = pet.named else { return }

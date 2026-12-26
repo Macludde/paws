@@ -50,6 +50,10 @@ final class StoreShots: XCTestCase {
 
     @MainActor func testPets() {
         let app = open("-preview-setup")
+        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 10))
+        app.buttons["Get started"].tap()
+        XCTAssertTrue(app.buttons["Meet your pet"].waitForExistence(timeout: 5))
+        app.buttons["Meet your pet"].tap()
         XCTAssertTrue(app.buttons["Randomize"].waitForExistence(timeout: 10))
         let choose = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Find a dog or cat breed'")).firstMatch
         choose.tap()
