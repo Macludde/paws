@@ -1504,8 +1504,15 @@ private struct EmergencyControl: View {
     @EnvironmentObject private var model: PawsModel
     @State private var presenting = false
 
+    private var available: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-quiet-pass") { return true }
+        #endif
+        return model.plan.isConfigured
+    }
+
     var body: some View {
-        if model.plan.isConfigured {
+        if available {
             TimelineView(.periodic(from: .now, by: model.emergency == nil ? 60 : 1)) { context in
                 if let emergency = model.emergency, emergency.active(at: context.date) {
                     HStack {

@@ -87,6 +87,29 @@ final class FirstRun: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
     }
 
+    /// The keyboard resizes Today behind the sheet, which must not close it.
+    @MainActor func testQuietPassStaysOpenWithKeyboard() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-store", "-quiet-pass"]
+        app.launch()
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Quiet Pass'")).firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        let title = app.navigationBars["Quiet Pass"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        for _ in 0..<12 {
+            XCTAssertTrue(title.exists, "Quiet Pass closed by itself")
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        capture("Quiet Pass")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(title.exists)
+    }
+
     @MainActor func testLatePermissionDoesNotAskToReconnect() {
         let app = XCUIApplication()
         app.launchArguments = ["-preview-today", "-late-permission"]

@@ -190,6 +190,14 @@ struct QuietPassView: View {
 
     private func load() async {
         loadError = nil
+        #if DEBUG && targetEnvironment(simulator)
+        // Unsigned UI tests have no Keychain access.
+        if ProcessInfo.processInfo.arguments.contains("-quiet-pass") {
+            configured = true
+            focused = .current
+            return
+        }
+        #endif
         do {
             let ready = try await QuietPassPIN.shared.isConfigured()
             configured = ready
