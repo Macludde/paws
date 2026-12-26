@@ -1431,6 +1431,7 @@ private struct HomeView: View {
     @EnvironmentObject private var model: PawsModel
     @State private var settings = false
     @State private var editing = false
+    @State private var quietPass = false
     @State private var requested: BuyRequest?
 
     private var shieldRequest: BuyRequest? {
@@ -1441,7 +1442,7 @@ private struct HomeView: View {
         TabView {
             section("Paws", fit: true) {
                 PetCard()
-                EmergencyControl()
+                EmergencyControl(presenting: $quietPass)
                 FocusCard()
             }
             .tabItem { Label("Today", systemImage: "pawprint.fill") }
@@ -1451,7 +1452,7 @@ private struct HomeView: View {
                 }
                 .buttonStyle(ChipStyle())
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                EmergencyControl()
+                EmergencyControl(presenting: $quietPass)
                 LimitsOverview()
             }
             .tabItem { Label("Limits", systemImage: "hourglass") }
@@ -1464,6 +1465,7 @@ private struct HomeView: View {
         .tint(Color.ink)
         .sheet(isPresented: $settings) { SettingsView(plan: model.plan, pet: model.pet) }
         .sheet(isPresented: $editing) { LimitsSheet(plan: model.plan) }
+        .sheet(isPresented: $quietPass) { QuietPassView(managing: false) }
         .sheet(item: $requested, onDismiss: {
             if model.request != nil || model.requestGroup != nil { model.dismissRequest() }
         }) { request in
@@ -1500,9 +1502,11 @@ private struct HomeView: View {
     }
 }
 
+/// The screen presents Quiet Pass, not this control. The PIN keyboard can make `ViewThatFits`
+/// swap layouts, which would close a sheet owned by a view inside it.
 private struct EmergencyControl: View {
     @EnvironmentObject private var model: PawsModel
-    @State private var presenting = false
+    @Binding var presenting: Bool
 
     private var available: Bool {
         #if DEBUG && targetEnvironment(simulator)
@@ -1542,7 +1546,6 @@ private struct EmergencyControl: View {
                     .disabled(model.saving || model.scheduledNow || model.focusEnd != nil)
                 }
             }
-            .sheet(isPresented: $presenting) { QuietPassView(managing: false) }
         }
     }
 }
@@ -1792,6 +1795,7 @@ private struct BuySheet: View {
     let request: BuyRequest
     let close: () -> Void
     @State private var minutes = 0
+    @State private var quietPass = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -1807,6 +1811,7 @@ private struct BuySheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.cream.ignoresSafeArea())
         .presentationDetents([.height(560), .large])
+        .sheet(isPresented: $quietPass) { QuietPassView(managing: false) }
         .fontDesign(.rounded)
         .foregroundStyle(Color.ink)
         .tint(.moss)
@@ -1865,7 +1870,7 @@ private struct BuySheet: View {
             } else {
                 Text("This limit has time left.").font(.subheadline)
             }
-            if current != nil || paused { EmergencyControl() }
+            if current != nil || paused { EmergencyControl(presenting: $quietPass) }
         }
     }
 
