@@ -28,6 +28,8 @@ final class PawsModel: ObservableObject {
     private let worker = DispatchQueue(label: "Paws.state", qos: .userInitiated)
     @Published private(set) var saving = false
     private var authorizing = false
+    private var confirming: Task<Void, Never>?
+    private var permissionChanges: AnyCancellable?
 
     var history: [Day] { pasture.week(at: Date()) }
     /// Minutes tracked today across every group.
@@ -88,7 +90,7 @@ final class PawsModel: ObservableObject {
                     case .success(let state):
                         self.display(state)
                         self.refreshScreenTime()
-                        self.startup = .ready
+                        if self.confirming == nil { self.startup = .ready }
                     case .failure:
                         self.startup = .failed
                     }
@@ -157,33 +159,84 @@ final class PawsModel: ObservableObject {
     }
     #endif
 
-    private func refreshScreenTime() {
+    private enum Permission { case approved, denied, unknown }
+
+    private static var permission: Permission {
         #if DEBUG && targetEnvironment(simulator)
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-preview-today") || args.contains("-preview-reconnect") {
-            authorized = args.contains("-preview-today")
-            return
-        }
-        if args.contains("-preview-store") {
-            authorized = true
-            pet = Pet()
-            return
-        }
+        if args.contains("-late-permission"), Date().timeIntervalSince(launched) < 3 { return .unknown }
+        if args.contains("-preview-today") || args.contains("-preview-store") { return .approved }
         #endif
         let status = AuthorizationCenter.shared.authorizationStatus
-        authorized = status == .approved
         // Older installations may still have the broader grant. Never request it or read raw usage.
         #if compiler(>=6.3)
-        if #available(iOS 26.4, *), status == .approvedWithDataAccess { authorized = true }
+        if #available(iOS 26.4, *), status == .approvedWithDataAccess { return .approved }
         #endif
-        guard authorized else {
-            worker.async {
-                let center = DeviceActivityCenter()
-                if !center.activities.isEmpty { center.stopMonitoring() }
-                ManagedSettingsStore().clearAllSettings()
+        switch status {
+        case .approved: return .approved
+        case .denied: return .denied
+        default: return .unknown
+        }
+    }
+
+    #if DEBUG && targetEnvironment(simulator)
+    private static let launched = Date()
+    #endif
+
+    /// iOS can briefly report no permission while it loads the real status. Give a returning
+    /// user's grant time to appear before asking them to reconnect or lifting their limits.
+    private func confirmPermission() {
+        guard confirming == nil else { return }
+        confirming = Task { [weak self] in
+            for _ in 0..<20 where Self.permission != .approved {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            guard let self else { return }
+            self.confirming = nil
+            switch Self.permission {
+            case .approved: self.refreshScreenTime()
+            case .denied:
+                self.authorized = false
+                self.stopEnforcing()
+            case .unknown: self.authorized = false
+            }
+            if self.startup == .loading { self.startup = .ready }
+        }
+    }
+
+    private func stopEnforcing() {
+        worker.async {
+            let center = DeviceActivityCenter()
+            if !center.activities.isEmpty { center.stopMonitoring() }
+            ManagedSettingsStore().clearAllSettings()
+        }
+    }
+
+    private func refreshScreenTime() {
+        if permissionChanges == nil {
+            permissionChanges = AuthorizationCenter.shared.$authorizationStatus
+                .dropFirst()
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in
+                    guard let self, self.startup == .ready else { return }
+                    self.refreshScreenTime()
+                }
+        }
+        guard Self.permission == .approved else {
+            if plan.onboarded {
+                confirmPermission()
+            } else {
+                authorized = false
+                stopEnforcing()
             }
             return
         }
+        authorized = true
+        #if DEBUG && targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-preview-store") { pet = Pet() }
+        if args.contains("-preview-today") || args.contains("-preview-store") { return }
+        #endif
         let avatar = pet
         perform {
             let state = try PawsState.change { state, _ in

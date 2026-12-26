@@ -87,6 +87,15 @@ final class FirstRun: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
     }
 
+    @MainActor func testLatePermissionDoesNotAskToReconnect() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-today", "-late-permission"]
+        app.launch()
+        XCTAssertFalse(app.staticTexts["Reconnect Screen Time"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Reconnect Screen Time"].exists)
+    }
+
     @MainActor func testReturningUserCanReconnectWithoutSetup() {
         let app = XCUIApplication()
         app.launchArguments = ["-preview-reconnect"]
