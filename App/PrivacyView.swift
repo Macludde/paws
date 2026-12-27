@@ -30,6 +30,9 @@ struct PrivacyView: View {
                         Text("**Turning Paws off:** remove its access in Settings → Screen Time. Your limits won’t work without it.")
                         Text("**Quiet Pass:** the Keychain on this iPhone holds a verifier, not your PIN. It can survive deleting the app.")
                         Text("**Deleting Paws:** this removes your settings, pet and activity history. Apple manages Screen Time records and device backups separately.")
+                        if UsageAnalytics.shared.configured {
+                            Text("**Usage analytics:** \(UsageAnalytics.explanation)")
+                        }
                     }
                     .font(.subheadline)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -51,16 +54,11 @@ struct PrivacyView: View {
     }
 
     private var analytics: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Toggle("Share usage analytics", isOn: Binding(
-                get: { UsageAnalytics.shared.enabled },
-                set: { UsageAnalytics.shared.answer($0) }
-            ))
-            .font(.headline)
-            Text(UsageAnalytics.explanation)
-                .font(.caption)
-                .opacity(0.75)
-        }
+        Toggle("Share usage analytics", isOn: Binding(
+            get: { UsageAnalytics.shared.enabled },
+            set: { UsageAnalytics.shared.answer($0) }
+        ))
+        .font(.headline)
         .padding(18)
         .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
