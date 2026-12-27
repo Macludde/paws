@@ -10,6 +10,9 @@ settings:
     CURRENT_PROJECT_VERSION: '1'
     CODE_SIGN_STYLE: Automatic
     PAWS_BUNDLE_ID: org.example.paws
+    # Public, write-only key. Looked up by bundle ID so forks never report to this project.
+    POSTHOG_TOKEN_com_nonac_paws: phc_opa7rJtCwrGBcfiQCAReZy8J7krwPTbsCxFCZ3TQrBXg
+    POSTHOG_PROJECT_TOKEN: $(POSTHOG_TOKEN_$(PAWS_BUNDLE_ID:c99extidentifier))
     SUPPORTS_MACCATALYST: NO
     SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
