@@ -179,6 +179,7 @@ struct QuietPassView: View {
         defer { busy = false }
         do {
             try await model.startEmergency(pin: pin)
+            UsageAnalytics.shared.capture(.quietPassUsed)
             dismiss()
         } catch {
             self.error = error.localizedDescription

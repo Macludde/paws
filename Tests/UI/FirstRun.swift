@@ -128,6 +128,22 @@ final class FirstRun: XCTestCase {
         XCTAssertFalse(app.buttons["Randomize"].exists)
     }
 
+    @MainActor func testAnalyticsQuestionIsAskedOnce() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-preview-store", "-ask-analytics"]
+        app.launch()
+        XCTAssertTrue(app.buttons["No thanks"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Yes, share"].isHittable)
+        capture("Analytics question")
+        app.buttons["No thanks"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["No thanks"].exists)
+    }
+
     @MainActor func testLocalDashboard() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -145,6 +161,7 @@ final class FirstRun: XCTestCase {
         app.swipeUp()
         app.buttons["Privacy"].tap()
         XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["Share usage analytics"].firstMatch.value as? String, "0")
         capture("Privacy")
     }
 }

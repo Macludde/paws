@@ -14,16 +14,17 @@ struct PrivacyView: View {
                 VStack(spacing: 4) {
                     Text("\(name) can keep a secret")
                         .font(.system(.title2, design: .rounded, weight: .bold))
-                    Text("What happens on this iPhone stays here.")
+                    Text("Your pet, limits and app use stay on this iPhone.")
                         .font(.subheadline)
                         .opacity(0.7)
                 }
                 .multilineTextAlignment(.center)
                 VStack(spacing: 10) {
                     fact("iphone", "Stays on your iPhone", "Your pet, limits and activity are never sent to a server.")
-                    fact("person.crop.circle.badge.xmark", "No strings attached", "No account, ads, trackers or purchases.")
+                    fact("person.crop.circle.badge.xmark", "No strings attached", "No account, ads or purchases.")
                     fact("hourglass", "You choose what to limit", "Paws uses Apple’s Screen Time to count minutes and block only what you pick.")
                 }
+                if UsageAnalytics.shared.configured { analytics }
                 DisclosureGroup {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("**Turning Paws off:** remove its access in Settings → Screen Time. Your limits won’t work without it.")
@@ -47,6 +48,21 @@ struct PrivacyView: View {
         .background(Color.cream.ignoresSafeArea())
         .navigationTitle("Privacy")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var analytics: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Share usage analytics", isOn: Binding(
+                get: { UsageAnalytics.shared.enabled },
+                set: { UsageAnalytics.shared.answer($0) }
+            ))
+            .font(.headline)
+            Text(UsageAnalytics.explanation)
+                .font(.caption)
+                .opacity(0.75)
+        }
+        .padding(18)
+        .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func fact(_ icon: String, _ title: String, _ detail: String) -> some View {

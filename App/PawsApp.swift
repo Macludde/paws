@@ -173,14 +173,23 @@ private struct RootView: View {
                 }
             case .ready:
                 if model.authorized && model.plan.onboarded {
-                    HomeView()
+                    if UsageAnalytics.shared.shouldAsk {
+                        AnalyticsQuestion(pet: model.pet)
+                    } else {
+                        HomeView()
+                    }
                 } else {
                     OnboardingView(plan: model.plan, pet: model.pet)
                 }
             }
         }
         .onChange(of: phase, initial: true) { _, phase in
-            if phase == .active { model.refresh() }
+            if phase == .active {
+                model.refresh()
+                UsageAnalytics.shared.becameActive()
+            } else if phase == .background {
+                UsageAnalytics.shared.enteredBackground()
+            }
         }
         .onReceive(tick) { _ in
             if phase == .active { model.refresh() }
@@ -193,6 +202,42 @@ private struct RootView: View {
         } message: {
             Text(model.error ?? "")
         }
+    }
+}
+
+private struct AnalyticsQuestion: View {
+    let pet: Pet
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ScrollView {
+                VStack(spacing: 20) {
+                    PipScene(mood: .happy, pet: pet)
+                        .aspectRatio(1.2, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text("Help improve Paws?")
+                        .font(.system(.title, design: .rounded, weight: .bold))
+                    Text("Share which parts of Paws you use, so we know what to fix and build next.")
+                        .opacity(0.8)
+                    Text(UsageAnalytics.explanation)
+                        .font(.footnote)
+                        .opacity(0.7)
+                    Text("You can change this anytime in Settings → Privacy.")
+                        .font(.footnote)
+                        .opacity(0.7)
+                }
+                .multilineTextAlignment(.center)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(.center)
+            HStack(spacing: 12) {
+                Button("No thanks") { UsageAnalytics.shared.answer(false) }
+                Button("Yes, share") { UsageAnalytics.shared.answer(true) }
+            }
+            .buttonStyle(PillStyle())
+        }
+        .padding(24)
     }
 }
 
@@ -1960,7 +2005,10 @@ private struct FocusCard: View {
                     Text("Block selected apps until the timer ends.")
                         .font(.subheadline)
                         .opacity(0.7)
-                    Button { model.focus(minutes: minutes) } label: {
+                    Button {
+                        model.focus(minutes: minutes)
+                        UsageAnalytics.shared.capture(.focusStarted)
+                    } label: {
                         Label("Start focus", systemImage: "timer")
                     }
                     .buttonStyle(PillStyle())
@@ -2203,7 +2251,7 @@ private struct SettingsView: View {
                         Label("Privacy", systemImage: "hand.raised.fill")
                     }
                 } footer: {
-                    Text("No account, ads or trackers.")
+                    Text("No account or ads. Screen Time data stays on this iPhone.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -2219,6 +2267,7 @@ private struct SettingsView: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .background(Color.cream.ignoresSafeArea())
                     .toolbarBackground(Color.cream, for: .navigationBar)
+                    .onAppear { UsageAnalytics.shared.capture(.petEditorOpened) }
                     .navigationTitle("Your pet")
                     .navigationBarTitleDisplayMode(.inline)
                 case .limits:
