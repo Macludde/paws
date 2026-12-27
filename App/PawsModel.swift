@@ -166,6 +166,7 @@ final class PawsModel: ObservableObject {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-late-permission"), Date().timeIntervalSince(launched) < 3 { return .unknown }
         if args.contains("-preview-today") || args.contains("-preview-store") { return .approved }
+        if args.contains("-preview-reconnect") { return .unknown }
         #endif
         let status = AuthorizationCenter.shared.authorizationStatus
         // Older installations may still have the broader grant. Never request it or read raw usage.
@@ -188,12 +189,16 @@ final class PawsModel: ObservableObject {
     private func confirmPermission() {
         guard confirming == nil else { return }
         confirming = Task { [weak self] in
-            for _ in 0..<20 where Self.permission != .approved {
-                try? await Task.sleep(for: .milliseconds(250))
+            // Limit by time, not attempts: each status read can itself be slow.
+            let deadline = Date().addingTimeInterval(5)
+            var permission = Self.permission
+            while permission != .approved && Date() < deadline {
+                try? await Task.sleep(for: .milliseconds(500))
+                permission = Self.permission
             }
             guard let self else { return }
             self.confirming = nil
-            switch Self.permission {
+            switch permission {
             case .approved: self.refreshScreenTime()
             case .denied:
                 self.authorized = false

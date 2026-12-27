@@ -20,6 +20,8 @@ final class FirstRun: XCTestCase {
         let more = app.buttons["Try it: 10 more minutes"]
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         XCTAssertTrue(more.isHittable)
+        let last = app.staticTexts["Limits and energy reset overnight, at 03:00."]
+        XCTAssertLessThan(last.frame.maxY, app.buttons["Meet your pet"].frame.minY, "Explainer needs scrolling")
         Thread.sleep(forTimeInterval: 1)
         capture("How it works")
         for energy in [70, 40, 10] {

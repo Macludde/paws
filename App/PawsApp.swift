@@ -375,8 +375,8 @@ private struct OnboardingView: View {
                     .multilineTextAlignment(.center)
                 energyDemo
                 VStack(alignment: .leading, spacing: 14) {
-                    accessRow(icon: "hourglass", title: "Set daily limits", detail: "Pick the apps that eat your time. They’re blocked when their time is up.")
-                    accessRow(icon: "bolt.fill", title: "Extra minutes cost energy", detail: "You can always ask for more, but it makes your pet sleepy.")
+                    accessRow(icon: "hourglass", title: "Set daily limits", detail: "Your apps are blocked when time is up.")
+                    accessRow(icon: "bolt.fill", title: "Extra minutes cost energy", detail: "Taking more time makes your pet sleepy.")
                     accessRow(icon: "moon.stars.fill", title: "Every day is a fresh start", detail: "Limits and energy reset overnight, at 03:00.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -530,7 +530,7 @@ private struct OnboardingView: View {
         let canSpend = demoEnergy >= spend
         return VStack(spacing: 12) {
             PipScene(mood: mood, pet: pet)
-                .aspectRatio(16 / 10, contentMode: .fit)
+                .aspectRatio(1.9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .accessibilityHidden(true)
             HStack {
