@@ -42,6 +42,9 @@ targets:
       path: Config/App.plist
       properties:
         CFBundleDisplayName: Paws
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
         PawsAppGroup: group.$(PAWS_BUNDLE_ID)
         UILaunchScreen: {}
@@ -65,6 +68,8 @@ targets:
     info:
       path: Config/Monitor.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         PawsAppGroup: group.$(PAWS_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
@@ -83,6 +88,8 @@ targets:
     info:
       path: Config/Shield.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         PawsAppGroup: group.$(PAWS_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
@@ -101,6 +108,8 @@ targets:
     info:
       path: Config/Action.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         PawsAppGroup: group.$(PAWS_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
@@ -120,6 +129,8 @@ targets:
     info:
       path: Config/Suggestions.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         EXAppExtensionAttributes:
           EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
   PawsUITests:
