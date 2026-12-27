@@ -220,10 +220,7 @@ private struct AnalyticsQuestion: View {
                         .font(.system(.title, design: .rounded, weight: .bold))
                     Text("Share which parts of Paws you use, so we know what to fix and build next.")
                         .opacity(0.8)
-                    Text(UsageAnalytics.explanation)
-                        .font(.footnote)
-                        .opacity(0.7)
-                    Text("You can change this anytime in Settings → Privacy.")
+                    Text("You can turn this off anytime in Settings → Privacy.")
                         .font(.footnote)
                         .opacity(0.7)
                 }
