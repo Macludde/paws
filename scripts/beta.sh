@@ -41,6 +41,8 @@ for bundle in [app, *app.glob('PlugIns/*.appex'), *app.glob('Extensions/*.appex'
     name = info['CFBundleIdentifier']
     seen.add(name)
     check(info['CFBundleVersion'] == number, name + ' has the wrong build number')
+    check(info.get('CFBundleDisplayName'), name + ' lacks a display name')
+    check(info.get('UIDeviceFamily') == [1], name + ' is not iPhone only')
     rights = plistlib.loads(subprocess.check_output(
         ['codesign', '-d', '--entitlements', '-', '--xml', bundle], stderr=subprocess.DEVNULL))
     check(rights.get('com.apple.developer.team-identifier') == team, name + ' has the wrong team')
