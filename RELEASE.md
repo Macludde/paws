@@ -12,6 +12,8 @@ TEAM_ID=… BUNDLE_ID=… BUILD_NUMBER=1 scripts/beta.sh archive
 
 This checks signing, capabilities, build numbers and the privacy manifest. It does not upload.
 
+`scripts/beta.sh upload` runs the same checks, then uploads with the Apple account signed in to Xcode. It never invites testers or submits for review.
+
 ## Optional analytics
 
 `project.yml` holds the public EU PostHog project token, used only for the official bundle ID. Other builds send nothing. Never store a personal key. Confirm the value of `PostHogProjectToken` in the archived app’s Info.plist. Review the processor terms, retention, support contact and privacy disclosures, including product interaction and an installation identifier for analytics. Do not enable replay or add automatic collection.

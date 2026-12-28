@@ -1,10 +1,14 @@
 #!/bin/bash
-# Signed Release archive with local checks. Never uploads or invites testers.
+# Signed Release archive with local checks. `upload` also sends it to App Store Connect.
+# Never invites testers or submits for review.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 fail() { echo "error: $*" >&2; exit 1; }
-[[ ${1:-} == archive ]] || fail 'Usage: scripts/beta.sh archive'
+mode=${1:-}
+[[ $mode == archive || $mode == upload ]] || fail 'Usage: scripts/beta.sh archive|upload'
+# Uploads need a new, higher number each time, so default to the UTC time.
+[[ $mode == upload ]] && export BUILD_NUMBER="${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"
 [[ ${TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]] || fail 'Set TEAM_ID to your Apple Developer team.'
 [[ ${BUNDLE_ID:-} =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$ && $BUNDLE_ID != org.example.paws ]] ||
     fail 'Set BUNDLE_ID to your registered App ID.'
@@ -52,3 +56,20 @@ if base == 'com.nonac.paws':
     check(token.startswith('phc_'), 'analytics token missing')
 PY
 echo "Archive: $archive"
+[[ $mode == upload ]] || exit 0
+
+options="$PWD/.validation/ExportOptions.plist"
+cat > "$options" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>method</key><string>app-store-connect</string>
+<key>destination</key><string>upload</string>
+<key>signingStyle</key><string>automatic</string>
+<key>teamID</key><string>$TEAM_ID</string>
+<key>manageAppVersionAndBuildNumber</key><false/>
+</dict></plist>
+PLIST
+xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
+    -exportPath "$PWD/.validation/export" -allowProvisioningUpdates
+echo "Uploaded build $BUILD_NUMBER"
