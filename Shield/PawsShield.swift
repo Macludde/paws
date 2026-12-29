@@ -50,11 +50,13 @@ final class PawsShield: ShieldConfigurationDataSource {
     private func screen(_ title: String, _ detail: String, action: String? = nil) -> ShieldConfiguration {
         let ink = UIColor(red: 0.1, green: 0.25, blue: 0.19, alpha: 1)
         let cream = UIColor(red: 0.98, green: 0.95, blue: 0.88, alpha: 1)
+        // iOS 26 can draw the primary label dark whatever color we ask for, so keep its background light.
+        let mint = UIColor(red: 0.72, green: 0.89, blue: 0.79, alpha: 1)
         return ShieldConfiguration(
             backgroundColor: cream,
             icon: UIImage(systemName: "pawprint.fill")?.withTintColor(ink, renderingMode: .alwaysOriginal),
             title: .init(text: title, color: ink), subtitle: .init(text: detail, color: ink),
-            primaryButtonLabel: .init(text: "Put it down", color: cream), primaryButtonBackgroundColor: ink,
+            primaryButtonLabel: .init(text: "Put it down", color: ink), primaryButtonBackgroundColor: mint,
             secondaryButtonLabel: action.map { .init(text: $0, color: ink) })
     }
 }
