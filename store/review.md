@@ -12,7 +12,7 @@
 Also the reply to App Review (Guideline 2.1, 29 December 2026). Attach the device recording to both.
 
 1. SCREEN RECORDING
-Attached, captured on a physical iPhone. Paws has no accounts, user-generated content shared with others, or paid features, so those flows do not exist.
+Attached, captured on a physical iPhone. Waiting time and a personal home screen are trimmed, and the location is blurred for privacy. Paws has no accounts, user-generated content shared with others, or paid features, so those flows do not exist.
 
 2. PURPOSE AND AUDIENCE
 Paws helps people spend less time in distracting apps. It is for a general audience of iPhone users who want to limit their own scrolling. People choose a virtual dog or cat, select apps, and set daily limits. When a limit runs out, Paws blocks the selected apps. Adding more minutes uses the pet's energy and makes it sleepy, so people pause and decide whether they really want to keep scrolling. Energy refills overnight.
